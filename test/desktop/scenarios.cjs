@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 
-module.exports = async ({ctx,post,a,say,requests}) => {
+module.exports = async ({ctx,post,a,say,requests,create,root}) => {
   await say(a, 'START-203')
   const cut = (await a.session.readEvents()).at(-1).seq
   await say(a, 'AFTER-533')
@@ -43,4 +43,5 @@ module.exports = async ({ctx,post,a,say,requests}) => {
   const earlier = await agent.ctx.tools.get('sidechat_history',agent).execute({targetId:b},{agent,signal:AbortSignal.timeout(2000)})
   assert.equal(earlier.items.at(-1).text,'Echo START-203')
   console.log('PASS read-only metadata, inherited boundaries and history pagination')
+  await require('./delivery.cjs')({ctx,post,a,side,b,c,create,root})
 }
