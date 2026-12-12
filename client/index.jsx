@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api } from './api.js'
+import { CloseDialog,ClosePreference } from './close-dialog.jsx'
+import { protectTabs } from './close.js'
 import { useReadVisible,useStatuses } from './status.js'
 import { installQueueDock } from './queue.jsx'
 import { installCommands } from './commands.js'
@@ -15,6 +17,7 @@ function Dependencies({ status }) {
   return <>
     <ul className="scp-deps">{rows.map(([id, name]) =>
       <li key={id}>{name}{status[id] ? <span>已启用</span> : <em>未启用</em>}</li>)}</ul>
+    <ClosePreference/>
     {!status.side && <p className="scp-muted">在插件管理器安装并启用与桌面版本对应的 @deepseek-ai/dsh-client-ui-sidechat。</p>}
     {!status.query && <p className="scp-muted">启用 tool-session-query 和会话搜索索引后，可按目录查询历史。</p>}
     {!status.send && <p className="scp-muted">投递需要启用 tool-session-control。启用后，拥有该工具的智能体也可以向其他目录的会话发消息。</p>}
@@ -50,6 +53,17 @@ export function apply(ctx) {
   const listeners = new Set()
   let current = null
   const show = value => { current = value; for (const cb of listeners) cb() }
+  const requests=[]
+  function promptClose(value) {
+    if(current || requests.length) {
+      if(current?.tabId!==value.tabId && !requests.some(item=>item.tabId===value.tabId)) requests.push(value)
+    } else show({...value,mode:'close'})
+  }
+  function dismiss(){
+    const next=requests.shift()
+    show(next?{...next,mode:'close'}:null)
+  }
+  ctx.effect(()=>protectTabs(ctx,promptClose),'sidechat-plus: confirm closing a temporary side conversation')
   const subscribe = cb => { listeners.add(cb); return () => listeners.delete(cb) }
   installForwarding(ctx,show)
   installCommands(ctx,show)
@@ -71,7 +85,8 @@ export function apply(ctx) {
   },OpenButton)), 'sidechat-plus: conversation button')
   function Overlay() {
     const target = useSyncExternalStore(subscribe, () => current)
-    return target ? <Panel ctx={ctx} target={target} close={() => show(null)}/> : null
+    if(target?.mode==='close')return <CloseDialog key={target.tabId} target={target} close={dismiss}/>
+    return target ? <Panel ctx={ctx} target={target} close={dismiss}/> : null
   }
   ctx.effect(() => ctx.slots.inject('shell.overlay', () => ctx.slots.register({
     name: 'shell.overlay', id: 'sidechat-plus.panel',

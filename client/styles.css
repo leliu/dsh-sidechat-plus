@@ -70,3 +70,7 @@
 .scp-open{position:relative}
 .scp-open i{position:absolute;right:-4px;top:-4px;display:flex;align-items:center;justify-content:center;padding-inline:3px;min-width:15px;height:15px;border-radius:9px;background:#416fec;color:#fff;font-size:10px;font-style:normal}
 .scp-status{color:light-dark(#335fbd,#97baff);font-weight:550}
+.scp-modal.scp-small{max-width:420px}
+.scp-small header{overflow-wrap:anywhere}
+.scp-small p{margin:4px 0 15px}
+.scp-small label{font-size:13px;color:var(--dsw-alias-label-secondary)}
