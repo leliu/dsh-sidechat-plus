@@ -67,8 +67,8 @@ async function main() {
     const llm = host('@deepseek-ai/dsh-llm')
     const requests = []
     class Echo extends llm.LlmAdapter {
-      async listModels(provider) { return [await this.resolveModel(provider,'demo')] }
-      async resolveModel(provider,id) { return {provider,id,name:'本地测试',context:{contextWindow:128000}} }
+      async listModels(provider) { return [await this.resolveModel(provider,'demo'),await this.resolveModel(provider,'extended')] }
+      async resolveModel(provider,id) { return {provider,id,name:'本地测试 '+id,context:{contextWindow:128000},reasoning:{efforts:[{id:'low',name:'Low'},{id:'high',name:'High'}]}} }
       async *stream(options) {
         requests.push(options)
         const user = [...options.messages].reverse().find(m => m.role === 'user' &&
