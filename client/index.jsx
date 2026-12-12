@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api } from './api.js'
+import { installCommands } from './commands.js'
+import { Fork } from './fork.jsx'
 import { Handoff, installForwarding } from './handoff.jsx'
 import { LinkIcon } from './browser.jsx'
 import styles from './styles.css'
 
-export const inject = ['slots', 'commandUi', 'uiWorkspace', 'sidebarRight', 'sessions', 'workspaces', 'conversation']
+export const inject = ['slots', 'commandUi', 'uiWorkspace', 'sidebarRight', 'sessions', 'workspaces', 'conversation', 'shortcuts', 'inputTriggers', 'remote.session']
 
 function Dependencies({ status }) {
   const rows = [['side', '官方侧边对话'], ['query', '官方会话查询'], ['send', '官方消息投递'], ['fork', '原生会话分叉']]
@@ -34,7 +36,7 @@ function Panel({ ctx, target, close }) {
   return <dialog className="scp-modal" ref={ref} aria-label="会话增强" onCancel={e=>{e.preventDefault();exit()}}>
     <header><strong>会话增强</strong><button type="button" aria-label="关闭" onClick={exit}>✕</button></header>
     <div className="scp-body">
-      {error ? <p role="alert" className="scp-error">{error}</p> : status ? <><Handoff target={target} ctx={ctx} close={exit} status={status} lock={lock}/><details open={!status.query || !status.side || !status.send}><summary>官方组件状态</summary><Dependencies status={status}/></details></> : '正在检查官方组件…'}
+      {error ? <p role="alert" className="scp-error">{error}</p> : target.mode==='fork' ? <Fork target={target} ctx={ctx} lock={lock} close={exit}/> : status ? <><Handoff target={target} ctx={ctx} close={exit} status={status} lock={lock}/><details open={!status.query || !status.side || !status.send}><summary>官方组件状态</summary><Dependencies status={status}/></details></> : '正在检查官方组件…'}
     </div>
   </dialog>
 }
@@ -48,6 +50,7 @@ export function apply(ctx) {
   const show = value => { current = value; for (const cb of listeners) cb() }
   const subscribe = cb => { listeners.add(cb); return () => listeners.delete(cb) }
   installForwarding(ctx,show)
+  installCommands(ctx,show)
   function OpenButton({sessionId,useSessions}) {
     const hidden = useSessions(list => list.byId[sessionId]?.origin === 'subagent')
     return hidden || !sessionId ? null : <button type="button" className="scp-link" title="会话关系与交接"
