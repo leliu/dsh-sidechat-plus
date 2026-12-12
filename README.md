@@ -38,10 +38,10 @@
 
 如果已自行配置好官方组件，可以只通过 Desktop 插件管理器添加本地 `dsh-sidechat-plus-0.2.0.tgz` 的绝对路径。单独添加 tgz 不代管三个官方组件。组件缺失时，面板会标出状态，对应操作受限。
 
-安装版 Harness 命令行与目标版本匹配时，也可以用本地包的绝对路径。请把示例路径换成下载的文件位置。
+请先正常退出 Desktop，再使用它自带的命令行，通过本地包的绝对路径安装。请把示例路径换成下载的文件位置。单独安装在终端的 `dsh` 可能版本不同，也可能不允许管理 Desktop 配置。
 
 ```sh
-dsh plugin --profile desktop add /absolute/path/dsh-sidechat-plus-0.2.0.tgz
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add /absolute/path/dsh-sidechat-plus-0.2.0.tgz
 ```
 
 ## 日常操作

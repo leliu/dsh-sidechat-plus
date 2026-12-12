@@ -36,10 +36,10 @@ The installer checks the merged profile first. It stops on duplicate providers, 
 
 A market install adds SideChat Plus alone. If you already installed the ZIP, keep that installation. The plugin reuses existing providers. Check `/sideplus` after installation for any missing capabilities.
 
-If you manage the official components yourself, add the absolute path to `dsh-sidechat-plus-0.2.0.tgz` in the Desktop plugin manager. The same operation is available in a matching version of the Harness CLI. Replace the sample path with the actual file.
+If you manage the official components yourself, add the absolute path to `dsh-sidechat-plus-0.2.0.tgz` in the Desktop plugin manager. To install from the command line, quit Desktop normally and use the CLI that ships with it. Replace the sample path with the actual file. A separately installed `dsh` may have a different version or lack access to the Desktop profile.
 
 ```sh
-dsh plugin --profile desktop add /absolute/path/dsh-sidechat-plus-0.2.0.tgz
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add /absolute/path/dsh-sidechat-plus-0.2.0.tgz
 ```
 
 ## Everyday use
