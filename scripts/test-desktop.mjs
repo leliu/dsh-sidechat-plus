@@ -1,0 +1,30 @@
+import { spawnSync } from 'node:child_process'
+import { join, resolve } from 'node:path'
+import { homedir, tmpdir } from 'node:os'
+import { mkdtempSync, rmSync, realpathSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+const app = process.env.DSH_APP ?? '/Applications/DeepSeek Harness.app'
+const electron = join(app, 'Contents/MacOS/DeepSeek Harness')
+const side = resolve(process.env.DSH_SIDECHAT_DIR ??
+  join(homedir(), '.dsh/profiles/desktop/node_modules/@deepseek-ai/dsh-client-ui-sidechat'))
+const runtime = join(app, 'Contents/Resources')
+const script = fileURLToPath(new URL('../test/desktop/runner.cjs', import.meta.url))
+for (const mode of ['bare', 'official']) {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'sidechat-plus-test-')))
+  try {
+    const result = spawnSync(electron, [script, mode, side, runtime], {
+      cwd: root, stdio: 'inherit', timeout: 110000,
+      env: {
+        PATH: process.env.PATH, LANG: 'en_US.UTF-8', TMPDIR: tmpdir(),
+        HOME: root, DSH_HOME: root, ELECTRON_RUN_AS_NODE: '1', DSH_TELEMETRY_DISABLED: '1',
+        DSH_PRIMARY_RUNTIME: join(runtime, 'runtime/primary-runtime'),
+      },
+    })
+    if (result.error) throw result.error
+    if (result.status !== 0) process.exitCode = 1
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+  if (process.exitCode) break
+}
