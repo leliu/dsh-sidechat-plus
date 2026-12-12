@@ -73,10 +73,52 @@ function append(text, patches) {
   const base = empty ? text.replace(first, '# ' + first) : text
   return { text: base + block, block, empty: empty ? first : undefined }
 }
+// Saving a Harness setting can reflow the JSON patches into several lines
+// and append a new YAML row immediately before our end comment. Match only
+// our original rows. Never parse and reserialize the user's YAML.
+function stripManaged(text, block) {
+  const edited = () => {
+    throw Error(t('plan.edited'))
+  }
+  if (text.split(begin).length !== 2 || text.split(end).length !== 2) edited()
+  if (text.includes(block)) return text.replace(block, '')
+  const lines = text.match(/[^\n]*\n|[^\n]+$/g) ?? []
+  const start = lines.findIndex(line => line.trimEnd() === begin)
+  const stop = lines.findIndex(line => line.trimEnd() === end)
+  const prefix = '\n' + begin + '\n'
+  const suffix = '\n' + end + '\n'
+  if (start < 0 || stop <= start || !block.startsWith(prefix) || !block.endsWith(suffix)) edited()
+  const expected = block.slice(prefix.length, -suffix.length).split('\n')
+  let cursor = start + 1
+  for (const saved of expected) {
+    const row = cursor
+    if (!saved.startsWith('- {') || !lines[row]?.startsWith('- {')) edited()
+    cursor++
+    while (cursor < stop && /^[ \t]/.test(lines[cursor])) cursor++
+    const content = lines.slice(row, cursor).join('').slice(2).trim()
+    // Whitespace between JSON tokens may change. Quoted values, key order
+    // and duplicate keys must not. An edited row stops the uninstall.
+    try {
+      JSON.parse(content)
+    } catch {
+      edited()
+    }
+    if (
+      content.replace(/"(?:\\.|[^"\\])*"|[ \t\r\n]+/g, part => (part.startsWith('"') ? part : '')) !==
+      saved.slice(2)
+    )
+      edited()
+  }
+  const extra = lines.slice(cursor, stop)
+  const first = extra.find(line => line.trim() && !line.trimStart().startsWith('#'))
+  if (first && !first.startsWith('- ')) edited()
+  const base = lines.slice(0, start)
+  if (base.at(-1) === '\n' || base.at(-1) === '\r\n') base.pop()
+  return base.concat(extra, lines.slice(stop + 1)).join('')
+}
 function undo(text, { block, empty }) {
   if (!block) return text
-  if (text.split(block).length !== 2) throw Error(t('plan.edited'))
-  const base = text.replace(block, '')
+  const base = stripManaged(text, block)
   if (!empty || base.split(/\r?\n/).some(s => s.trim() && !s.trimStart().startsWith('#'))) return base
   return base.replace('# ' + empty, empty)
 }

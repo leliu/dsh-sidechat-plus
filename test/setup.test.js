@@ -89,3 +89,34 @@ test('installer language selection follows overrides and preserves component nam
     process.env.DSH_PLUS_LANG = 'zh'
   }
 })
+
+test('changing language may reformat managed rows and add a preference before the end marker', () => {
+  const before = '# existing\n- id: other\n  value: !!js example\n'
+  const managed = append(before, plan(bare).patches)
+  const extra = '- id: locale\n  name: "@deepseek-ai/dsh-client-locale"\n  config:\n    preference: en\n\n'
+  const later = '- id: personal\n  disabled: false\n'
+  const written =
+    managed.text
+      .replace(
+        /^- (\{.*\})$/gm,
+        (_, row) => '- ' + JSON.stringify(JSON.parse(row), null, 2).replaceAll('\n', '\n  '),
+      )
+      .replace('# END ', extra + '# END ') + later
+  assert.equal(undo(written, managed), before + extra + later)
+  assert.equal(
+    undo(written.replaceAll('\n', '\r\n'), managed),
+    (before + extra + later).replaceAll('\n', '\r\n'),
+  )
+  for (const changed of [
+    written.replace('first-search', 'startup'),
+    written.replace('keep.sqlite', 'keep. sqlite'),
+    written.replace('"disabled": false', '"disabled": true, "disabled": false'),
+    written.replace('# BEGIN', '# removed'),
+    written.replace('# END', '# changed'),
+    written.replace(extra, '  invalid: edit\n' + extra),
+    written + managed.block,
+  ])
+    assert.throws(() => undo(changed, managed), /已改动/)
+  const empty = append('[]\n', plan(bare).patches)
+  assert.equal(undo(empty.text.replace('# END ', extra + '# END '), empty), '# []\n' + extra)
+})

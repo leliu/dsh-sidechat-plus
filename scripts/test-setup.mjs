@@ -193,10 +193,24 @@ try {
   assert.equal(bare.text(), live)
   assert.deepEqual(bare.bundles(), [...base, official, plus])
   exercise(bare)
+  // General > Language rewrites flow JSON and can insert a preference above
+  // the installer's closing comment. Reproduce that layout without touching
+  // a real setting and prove that removal preserves it.
+  const preference =
+    '- id: locale\n  name: "@deepseek-ai/dsh-client-locale"\n  config:\n    preference: en\n\n'
+  const changed = live
+    .replace(
+      /^- (\{.*\})$/gm,
+      (_, line) => '- ' + JSON.stringify(JSON.parse(line), null, 2).replaceAll('\n', '\n  '),
+    )
+    .replace('# END ', preference + '# END ')
+  writeFileSync(bare.config, changed)
+  assert.match(bare.run('check', '\n', 'en'), /Harness settings to change 0/)
   assert.match(bare.run('remove', 'y\n', 'en'), /Existing components and conversation data were kept/)
   assert.match(bare.run('remove'), /没有由本安装程序管理/)
   assert.deepEqual(bare.bundles(), base)
-  assert.equal(bare.text(), initial)
+  assert.equal(bare.text(), initial.replace('[]', '# []') + preference)
+  console.log('PASS saving a language preference preserves it through uninstall')
   console.log(
     'PASS English and Chinese macOS ZIP launchers from a Unicode path, cancel, install, re-install, upgrade and removal',
   )
