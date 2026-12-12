@@ -148,6 +148,14 @@ async function main() {
     for (const feature of ['side','query','send']) assert.equal(status[feature],full,JSON.stringify(status))
     assert.equal(status.fork,true)
     console.log('PASS', mode, 'host', boot.getDshRuntimeVersion(), 'official provider count and authenticated API')
+    if(!full) {
+      const b=await create()
+      await post('history',{sessionId:a.id,targetId:b.id},403)
+      const row=(await post('list',{sessionId:a.id})).items.find(item=>item.id===b.id)
+      await post('send',{sessionId:a.id,targetId:b.id,expected:{title:row.title,cwd:row.cwd},text:'not sent',requestId:require('node:crypto').randomUUID()},403)
+      assert.equal(requests.length,0)
+      console.log('PASS missing official read and send are denied without activating a substitute')
+    }
     if (full) {
       const fixture=await require('./scenarios.cjs')({ctx,post,a,create,say,root,repo,workspace,requests,llm,holdNext})
       fs.writeFileSync(saved,JSON.stringify(fixture))

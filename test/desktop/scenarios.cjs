@@ -10,11 +10,13 @@ module.exports = async ({ctx,post,a,say,requests,create,root,llm,holdNext}) => {
   assert.equal(side.session.header.parentSession,a.id)
   await say(side,'SECOND-518')
   const advertised = requests.at(-1).tools.map(tool=>tool.name)
-  for (const name of ['send_message','wait_agent','subagent','interrupt_agent','list_agents','list_subagent_models']) {
+  for (const name of ['send_message','wait_agent','subagent','subagent_fork','interrupt_agent','list_agents',
+    'list_subagent_models','team_task_create','team_task_list','team_task_update','team_task_get']) {
     assert.equal(advertised.includes(name),false,'side model should not receive '+name)
     assert.equal(side.ctx.tools.get(name,side),undefined,name)
   }
   assert.ok(a.ctx.tools.get('subagent',a))
+  assert.ok(a.ctx.tools.get('subagent_fork',a))
   assert.ok(advertised.includes('session_send_message'))
   assert.ok(advertised.includes('sidechat_relations'))
   console.log('PASS side model omits delegation, parent retains it')
