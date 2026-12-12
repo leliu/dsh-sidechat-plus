@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api } from './api.js'
-import { Browser, LinkIcon } from './browser.jsx'
+import { Handoff, installForwarding } from './handoff.jsx'
+import { LinkIcon } from './browser.jsx'
 import styles from './styles.css'
 
 export const inject = ['slots', 'commandUi', 'uiWorkspace', 'sidebarRight', 'sessions', 'workspaces', 'conversation']
@@ -18,6 +19,8 @@ function Dependencies({ status }) {
 
 function Panel({ ctx, target, close }) {
   const ref = useRef(null)
+  const lock = useRef(false)
+  const exit = () => {if(!lock.current)close()}
   const [status, setStatus] = useState(null)
   const [error, setError] = useState('')
   useEffect(() => {
@@ -28,10 +31,10 @@ function Panel({ ctx, target, close }) {
       .then(setStatus).catch(e => { if (!abort.signal.aborted) setError(e.message) })
     return () => { abort.abort(); dialog.close() }
   }, [target])
-  return <dialog className="scp-modal" ref={ref} aria-label="会话增强" onCancel={close}>
-    <header><strong>会话增强</strong><button type="button" aria-label="关闭" onClick={close}>✕</button></header>
+  return <dialog className="scp-modal" ref={ref} aria-label="会话增强" onCancel={e=>{e.preventDefault();exit()}}>
+    <header><strong>会话增强</strong><button type="button" aria-label="关闭" onClick={exit}>✕</button></header>
     <div className="scp-body">
-      {error ? <p role="alert" className="scp-error">{error}</p> : status ? <><Browser target={target} ctx={ctx} close={close}/><details open={!status.query || !status.side || !status.send}><summary>官方组件状态</summary><Dependencies status={status}/></details></> : '正在检查官方组件…'}
+      {error ? <p role="alert" className="scp-error">{error}</p> : status ? <><Handoff target={target} ctx={ctx} close={exit} status={status} lock={lock}/><details open={!status.query || !status.side || !status.send}><summary>官方组件状态</summary><Dependencies status={status}/></details></> : '正在检查官方组件…'}
     </div>
   </dialog>
 }
@@ -44,6 +47,7 @@ export function apply(ctx) {
   let current = null
   const show = value => { current = value; for (const cb of listeners) cb() }
   const subscribe = cb => { listeners.add(cb); return () => listeners.delete(cb) }
+  installForwarding(ctx,show)
   function OpenButton({sessionId,useSessions}) {
     const hidden = useSessions(list => list.byId[sessionId]?.origin === 'subagent')
     return hidden || !sessionId ? null : <button type="button" className="scp-link" title="会话关系与交接"

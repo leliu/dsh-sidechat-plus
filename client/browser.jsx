@@ -55,6 +55,7 @@ export function Browser({target,ctx,close,choose}) {
           <strong>{caption(row)}</strong>
           <small>{row.running?'运行中 · ':''}{row.kind==='side'?'侧聊 · ':''}{shortId(row.id)}{row.otherFolder?' · '+row.cwd:''}</small>
         </button>
+        {choose && <button onClick={()=>choose(row)}>{row.archived?'查看':'交接'}</button>}
         {!row.archived && <button onClick={()=>open(row)}>打开</button>}
       </div>)}
       {data && !data.total && <p className="scp-muted">当前范围没有其他匹配的会话。</p>}
