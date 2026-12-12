@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { dictionaries, namespace, translator, useText } from './i18n.js'
 import { api } from './api.js'
 import { installSource } from './source.jsx'
 import { CloseDialog, ClosePreference } from './close-dialog.jsx'
@@ -13,6 +14,7 @@ import styles from './styles.css'
 
 export const inject = [
   'slots',
+  'locale',
   'commandUi',
   'uiWorkspace',
   'sidebarRight',
@@ -24,12 +26,13 @@ export const inject = [
   'remote.session',
 ]
 
-function Dependencies({ status }) {
+function Dependencies({ status, ctx }) {
+  const t = useText(ctx)
   const rows = [
-    ['side', '官方侧边对话'],
-    ['query', '官方会话查询'],
-    ['send', '官方消息投递'],
-    ['fork', '原生会话分叉'],
+    ['side', t('deps.side')],
+    ['query', t('deps.query')],
+    ['send', t('deps.send')],
+    ['fork', t('deps.fork')],
   ]
   return (
     <>
@@ -37,29 +40,20 @@ function Dependencies({ status }) {
         {rows.map(([id, name]) => (
           <li key={id}>
             {name}
-            {status[id] ? <span>已启用</span> : <em>未启用</em>}
+            {status[id] ? <span>{t('deps.enabled')}</span> : <em>{t('deps.disabled')}</em>}
           </li>
         ))}
       </ul>
-      <ClosePreference />
-      {!status.side && (
-        <p className="scp-muted">
-          在插件管理器安装并启用与桌面版本对应的 @deepseek-ai/dsh-client-ui-sidechat。
-        </p>
-      )}
-      {!status.query && (
-        <p className="scp-muted">启用 tool-session-query 和会话搜索索引后，可按目录查询历史。</p>
-      )}
-      {!status.send && (
-        <p className="scp-muted">
-          投递需要启用 tool-session-control。启用后，拥有该工具的智能体也可以向其他目录的会话发消息。
-        </p>
-      )}
+      <ClosePreference ctx={ctx} />
+      {!status.side && <p className="scp-muted">{t('deps.enableSide')}</p>}
+      {!status.query && <p className="scp-muted">{t('deps.enableQuery')}</p>}
+      {!status.send && <p className="scp-muted">{t('deps.enableSend')}</p>}
     </>
   )
 }
 
 function Panel({ ctx, target, close }) {
+  const t = useText(ctx)
   const ref = useRef(null)
   const lock = useRef(false)
   const exit = () => {
@@ -87,15 +81,15 @@ function Panel({ ctx, target, close }) {
     <dialog
       className="scp-modal"
       ref={ref}
-      aria-label="会话增强"
+      aria-label={t('panel.title')}
       onCancel={e => {
         e.preventDefault()
         exit()
       }}
     >
       <header>
-        <strong>会话增强</strong>
-        <button type="button" aria-label="关闭" onClick={exit}>
+        <strong>{t('panel.title')}</strong>
+        <button type="button" aria-label={t('common.close')} onClick={exit}>
           ✕
         </button>
       </header>
@@ -104,7 +98,7 @@ function Panel({ ctx, target, close }) {
           <p role="alert" className="scp-error">
             {error}
             <button type="button" onClick={() => retry(i => i + 1)}>
-              重新连接
+              {t('common.reconnect')}
             </button>
           </p>
         ) : target.mode === 'fork' ? (
@@ -113,12 +107,12 @@ function Panel({ ctx, target, close }) {
           <>
             <Handoff target={target} ctx={ctx} close={exit} status={status} lock={lock} />
             <details open={!status.query || !status.side || !status.send}>
-              <summary>官方组件状态</summary>
-              <Dependencies status={status} />
+              <summary>{t('deps.status')}</summary>
+              <Dependencies status={status} ctx={ctx} />
             </details>
           </>
         ) : (
-          '正在检查官方组件…'
+          t('deps.checking')
         )}
       </div>
     </dialog>
@@ -126,6 +120,8 @@ function Panel({ ctx, target, close }) {
 }
 
 export function apply(ctx) {
+  ctx.effect(() => ctx.locale.register(namespace, dictionaries), 'sidechat-plus: dictionaries')
+  const translate = translator(ctx)
   const style = document.createElement('style')
   style.textContent = styles
   ctx.effect(() => {
@@ -164,6 +160,7 @@ export function apply(ctx) {
   installForkAction(ctx, show)
   function OpenButton({ sessionId, useSessions, useWorkspaces }) {
     const ref = useRef(null)
+    const t = useText(ctx)
     const status = useStatuses(ctx)
     const origin = useSessions(s => s.byId[sessionId]?.origin)
     const archived = useWorkspaces(s => s.archivedSessionIds)
@@ -178,7 +175,9 @@ export function apply(ctx) {
         ).length,
     )
     useReadVisible(ctx, ref, sessionId, origin === 'side' && status.get(sessionId)?.completionUnread)
-    const label = unread ? '会话关系与交接 · ' + unread + ' 个侧聊未读' : '会话关系与交接'
+    const label = unread
+      ? t(unread === 1 ? 'panel.unread.one' : 'panel.unread.other', { count: unread })
+      : t('panel.open')
     return origin === 'subagent' || !sessionId ? null : (
       <button
         ref={ref}
@@ -209,7 +208,8 @@ export function apply(ctx) {
   )
   function Overlay() {
     const target = useSyncExternalStore(subscribe, () => current)
-    if (target?.mode === 'close') return <CloseDialog key={target.tabId} target={target} close={dismiss} />
+    if (target?.mode === 'close')
+      return <CloseDialog ctx={ctx} key={target.tabId} target={target} close={dismiss} />
     return target ? <Panel ctx={ctx} target={target} close={dismiss} /> : null
   }
   ctx.effect(
@@ -229,8 +229,8 @@ export function apply(ctx) {
     () =>
       ctx.commandUi.register({
         name: 'sideplus',
-        label: () => '会话增强',
-        description: () => '查看官方侧聊、分支和收发能力',
+        label: () => translate('panel.title'),
+        description: () => translate('panel.description'),
         available: () => true,
         ui: { kind: 'action', run: session => show({ sessionId: session.sessionId }) },
       }),

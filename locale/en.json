@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "SideChat Plus",
-    "description": "Use official side conversations with branch navigation, message handoff and receipts. Open with /sideplus. The interface is in Chinese."
+    "description": "Trace branches, forward messages and track replies across conversations. Open /sideplus. Follows the Harness language setting (English or Chinese)."
   }
 }

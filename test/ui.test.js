@@ -80,7 +80,27 @@ async function start(t, handlers = {}) {
     map.set(id, value)
     return () => map.delete(id)
   }
+  let snapshot = { active: 'zh' }
+  const watchers = new Set()
+  const dictionaries = new Map()
   const ctx = {
+    locale: {
+      register: (name, dicts) => register(dictionaries, name, dicts),
+      bind: name => (key, values) => {
+        const text = dictionaries.get(name)[snapshot.active][key]
+        assert.ok(text, 'Missing translation ' + key)
+        return text.replace(/\{(\w+)\}/g, (_match, param) => values[param])
+      },
+      subscribe(listener) {
+        watchers.add(listener)
+        return () => watchers.delete(listener)
+      },
+      getSnapshot: () => snapshot,
+      set(active) {
+        snapshot = { active }
+        for (const listener of watchers) listener()
+      },
+    },
     effect: fn => {
       cleanups.push(fn())
     },
@@ -144,7 +164,7 @@ async function start(t, handlers = {}) {
     await act(() => root.unmount())
     cleanups.reverse().forEach(fn => fn())
     assert.equal(document.querySelectorAll('style').length, 0)
-    assert.equal(slots.size + commands.size + shortcuts.size, 0)
+    assert.equal(slots.size + commands.size + shortcuts.size + dictionaries.size + watchers.size, 0)
   })
   const props = {
     sessionId: 'a',
@@ -337,4 +357,26 @@ test('an unconfirmed send can inspect mail then replay the exact request ID and 
   assert.equal(sent.length, 2)
   assert.deepEqual(sent[0], sent[1])
   assert.match(document.body.textContent, /已投递/)
+})
+
+test('Harness locale changes update shortcuts, commands and a mounted confirmation without rewriting titles', async t => {
+  const { commands, shortcuts, ctx, closed } = await start(t)
+  assert.ok(plugin.inject.includes('locale'))
+  assert.ok(manifest.dsh.client.inject.includes('@deepseek-ai/dsh-client-locale'))
+  assert.equal(commands.get('sideplus').label(), '会话增强')
+  await act(() => ctx.sidebarRight.closeIn('a', tab.id))
+  const dialog = document.querySelector('dialog')
+  assert.match(dialog.textContent, /关闭“侧聊”/)
+  await act(() => ctx.locale.set('en'))
+  assert.equal(commands.get('sideplus').label(), 'SideChat Plus')
+  assert.equal(commands.get('fork').label(), 'Branch conversation')
+  assert.match(shortcuts.get('sidechat-plus.toggle-input').label(), /Switch between/)
+  assert.equal(document.querySelector('dialog'), dialog)
+  assert.match(dialog.textContent, /Close “侧聊”/)
+  assert.match(dialog.textContent, /unsent draft/)
+  find('Conversations and handoff · 1 unread side conversation')
+  await click('Cancel')
+  assert.deepEqual(closed, [])
+  await act(() => ctx.locale.set('zh'))
+  find('会话关系与交接 · 1 个侧聊未读')
 })

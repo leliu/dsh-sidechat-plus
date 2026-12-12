@@ -16,7 +16,7 @@ export function installQueueDock(ctx) {
       try {
         const { id } = await api('move', { sessionId, itemId: item.id, expected: text(item) })
         moved = true
-        await ready(ctx.sessions.list, s => !!s.byId[id])
+        await ready(ctx, ctx.sessions.list, s => !!s.byId[id])
         if (ctx.sidebarRight.mounted.getSnapshot() === sessionId)
           await openConversation(ctx, { id, kind: 'side', parent: sessionId })
       } catch (e) {

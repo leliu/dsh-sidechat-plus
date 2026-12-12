@@ -99,7 +99,7 @@ export function Browser({ target, ctx, close, choose, mail }) {
       if (!row.parent || ctx.workspaces.list.getSnapshot().archivedSessionIds.includes(row.parent))
         throw new Error('请先恢复来源会话。')
       await ctx.uiWorkspace.unarchiveSession(row.id)
-      await ready(ctx.workspaces.list, s => !s.archivedSessionIds.includes(row.id))
+      await ready(ctx, ctx.workspaces.list, s => !s.archivedSessionIds.includes(row.id))
       await openConversation(ctx, { ...row, archived: false })
       close()
     } catch (e) {

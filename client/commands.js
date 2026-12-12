@@ -1,3 +1,4 @@
+import { translator } from './i18n.js'
 import { ready, sideAddress, sideId } from './navigation.js'
 
 export function parseSide(line) {
@@ -10,30 +11,27 @@ function input(ctx, id) {
 }
 
 export async function routeSide(ctx, sessionId, line, signal, { attachments = 0 } = {}) {
+  const t = translator(ctx)
   const question = parseSide(line)
   if (question === undefined) return
   const side = ctx.get('remote.sidechat')
-  if (!side) throw new Error('请先启用官方侧边对话。原文已保留。')
+  if (!side) throw new Error(t('side.disabled'))
   // The native /side action runs first. Only consume a question it declined.
   if (!question) return
-  if (attachments) throw new Error('带附件时请先单独打开侧聊，在侧聊输入框发送。附件和草稿已保留。')
+  if (attachments) throw new Error(t('side.attachment'))
   const main = ctx.sessions.scope(sessionId)
   const source = ctx.sessions.list.getSnapshot().byId[sessionId]
   if (!main || !source || source.origin === 'side' || source.origin === 'subagent')
-    throw new Error('请从普通会话发起侧聊。')
+    throw new Error(t('side.source'))
   signal.throwIfAborted()
-  const result = await side.fork({ sessionId, titlePrefix: '侧边对话' })
+  const result = await side.fork({ sessionId, titlePrefix: t('side.title') })
   const id = result.ok
     ? result.value.sessionId
     : result.error.code === 'session/workspace-attach-failed'
       ? result.error.details.sessionId
       : undefined
   if (!id)
-    throw new Error(
-      result.error.code === 'session/fork-unavailable'
-        ? '请先开始一次主对话。'
-        : '无法新建侧聊，问题仍在原输入框。',
-    )
+    throw new Error(result.error.code === 'session/fork-unavailable' ? t('side.first') : t('side.failed'))
   const cleanup = async () => {
     try {
       await side.archiveUnused({ sessionId: id })
@@ -42,13 +40,17 @@ export async function routeSide(ctx, sessionId, line, signal, { attachments = 0 
     }
   }
   try {
-    await ready(ctx.sessions.list, s => s.byId[id]?.origin === 'side' && s.byId[id]?.parentId === sessionId)
+    await ready(
+      ctx,
+      ctx.sessions.list,
+      s => s.byId[id]?.origin === 'side' && s.byId[id]?.parentId === sessionId,
+    )
     signal.throwIfAborted()
-    if (ctx.sidebarRight.mounted.getSnapshot() !== sessionId) throw new Error('你已切换会话，已取消提问。')
+    if (ctx.sidebarRight.mounted.getSnapshot() !== sessionId) throw new Error(t('side.switched'))
     ctx.sidebarRight.openResourceIn(sessionId, sideAddress(id), { kind: 'sidechat' })
     // This native guard consumes only the still-identical typed line. Never erase a new edit.
     if (!main.bail(main, 'slash/input-consume-token', { guard: { kind: 'bare-token', token: line.trim() } }))
-      throw new Error('原问题已变化，未发送。')
+      throw new Error(t('side.changed'))
   } catch (e) {
     await cleanup()
     throw e
@@ -61,7 +63,7 @@ export async function routeSide(ctx, sessionId, line, signal, { attachments = 0 
       content: [{ type: 'text', text: question }],
       clientTimeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     })
-    if (!answer.ok) throw new Error('投递未确认')
+    if (!answer.ok) throw new Error(t('side.unknown'))
   } catch {
     // Preserve a failed question on the correct side without automatic re-send.
     const binding = ctx.sessions.binding(id)
@@ -70,8 +72,8 @@ export async function routeSide(ctx, sessionId, line, signal, { attachments = 0 
         prompt: question,
         whenDraftExists: 'keep',
       })
-    input(ctx, id)?.notify('error', '投递结果未确认，请检查侧聊后再试。')
-    input(ctx, sessionId)?.notify('error', '侧聊已建好，投递结果未确认。请查看侧聊，避免重复发送。')
+    input(ctx, id)?.notify('error', t('side.check'))
+    input(ctx, sessionId)?.notify('error', t('side.checkMain'))
   }
   return 'handled'
 }
@@ -87,10 +89,11 @@ export function focusChoice(sidebar, target, force = false) {
 }
 
 function installShortcut(ctx, force) {
+  const t = translator(ctx)
   const binding = { code: 'Slash', modifiers: ['control'] }
   const command = {
     id: force ? 'sidechat-plus.focus-side' : 'sidechat-plus.toggle-input',
-    label: () => (force ? '聚焦侧边对话输入框' : '切换主聊与侧聊输入框'),
+    label: () => (force ? t('shortcut.focus') : t('shortcut.toggle')),
     aliases: force ? ['focus side chat'] : ['switch conversation', '主侧切换'],
     regions: ['page', 'editable'],
     modals: [],
@@ -123,6 +126,7 @@ function installShortcut(ctx, force) {
 }
 
 export function installCommands(ctx, show) {
+  const t = translator(ctx)
   // Sources are polled in registration order, after host commands and /side.
   // Do not add another SideChat menu entry or override the existing command.
   ctx.effect(
@@ -143,8 +147,8 @@ export function installCommands(ctx, show) {
       () =>
         ctx.commandUi.register({
           name: 'fork',
-          label: () => '创建分支',
-          description: () => '从会话已完成的轮次继续',
+          label: () => t('fork.title'),
+          description: () => t('fork.description'),
           available: () => true,
           ui: { kind: 'action', run: ({ sessionId }) => show({ sessionId, mode: 'fork' }) },
         }),
