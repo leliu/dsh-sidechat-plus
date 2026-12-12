@@ -40,3 +40,27 @@ test('remove fork observer without damaging another wrapper or rethrowing metada
   await off()
   assert.equal(host.fork,other)
 })
+test('a changing activity order cannot move a session across a pagination boundary',()=>{
+  const pages=new Map()
+  const now=new Map([...rows].map(([id,v])=>[id,{...v}]))
+  const first=listRelated(now,'b',{limit:2},false,pages)
+  const previous=listRelated(now,'b').items.map(i=>i.id)
+  const latest=now.get(previous.at(-1))
+  latest.updatedAt=Date.now()
+  now.set('new',{...latest,id:'new'})
+  const second=listRelated(now,'b',{limit:2,cursor:first.nextCursor},false,pages)
+  assert.deepEqual([...first.items,...second.items].map(i=>i.id),previous)
+  assert.deepEqual(listRelated(now,'b',{limit:2,cursor:second.previousCursor},false,pages).items,first.items)
+  assert.throws(()=>listRelated(now,'s',{limit:2,cursor:first.nextCursor},false,pages),/过期/)
+  assert.throws(()=>listRelated(now,'b',{limit:2,cursor:first.nextCursor},true,pages),/过期/)
+  now.delete(latest.id)
+  assert.throws(()=>listRelated(now,'b',{limit:2,cursor:first.nextCursor},false,pages),/移除/)
+})
+test('first-use positions respect the parent projection, archive status and host identity',()=>{
+  const list=catalogOf([{sessionId:'main',projections:{values:{sideConversations:['a','b','c','d']}}},
+    ...['a','b','c','d'].map(sessionId=>({sessionId,origin:'side',parentSessionId:'main'}))],
+    new Set(['a']),new Map(),()=>'/demo',item=>item.sessionId==='d'?{id:'other',cwd:'/demo'}:undefined)
+  assert.deepEqual(listRelated(list,'main',{sideIndex:2}).items.map(v=>v.id),['c'])
+  assert.equal(listRelated(list,'main',{sideIndex:3}).total,0)
+  assert.equal(listRelated(list,'main',{sideIndex:3,allFolders:true},true).items[0].otherFolder,true)
+})

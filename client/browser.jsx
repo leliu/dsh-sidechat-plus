@@ -35,6 +35,7 @@ export function Browser({target,ctx,close,choose,mail}) {
     },query ? 150 : 0)
     return () => {clearTimeout(timer);ctrl.abort()}
   },[target,query,cursor,filter,revision])
+  const reset=()=>{setCursor(0);refresh(revision+1)}
   const open = async row => {
     try { await openConversation(ctx,row); close() }
     catch (e) { setError(e.message) }
@@ -56,7 +57,7 @@ export function Browser({target,ctx,close,choose,mail}) {
       {mail && <button style={{marginLeft:'auto'}} onClick={mail}>收发记录</button>}</div>
     <input className="scp-input" type="search" value={query} aria-label="查找会话"
       placeholder="按标题、会话编号或目录查找" onChange={event=>{setQuery(event.target.value);setCursor(0)}}/>
-    {error && <p className="scp-error" role="alert">{error}<button onClick={()=>refresh(revision+1)}>重试</button></p>}
+    {error && <p className="scp-error" role="alert">{error}<button onClick={reset}>刷新</button></p>}
     {filter==='allFolders' && <p className="scp-muted">可打开其他目录的会话。查询历史只限同一目录。</p>}
     <div className="scp-rows">
       {!data && !error && <div className="scp-muted">正在查找会话…</div>}
@@ -65,7 +66,7 @@ export function Browser({target,ctx,close,choose,mail}) {
         <button onClick={()=>choose ? choose(row) : open(row)} className="scp-item" title={row.title+' · '+row.id}
           disabled={row.archived && !choose}>
           <strong>{caption(row)}</strong>
-          <small>{describeStatus(statuses.get(row.id),row)&&<b className="scp-status">{describeStatus(statuses.get(row.id),row)} · </b>}{row.kind==='side' && row.relation!=='side'?'侧聊 · ':''}{shortId(row.id)}{row.otherFolder?' · '+row.cwd:''}</small>
+          <small>{describeStatus(statuses.get(row.id),row)&&<b className="scp-status">{describeStatus(statuses.get(row.id),row)} · </b>}{row.kind==='side' && row.relation!=='side'?'侧聊 · ':''}{row.sideIndex?'第 '+row.sideIndex+' 个 · ':''}{shortId(row.id)}{row.host?' · '+row.host:''}{row.otherFolder?' · '+row.cwd:''}</small>
         </button>
         {choose && <button onClick={()=>choose(row)}>{row.archived?'查看':'交接'}</button>}
         {!row.archived && <button onClick={()=>open(row)}>打开</button>}
@@ -74,9 +75,9 @@ export function Browser({target,ctx,close,choose,mail}) {
       {data && !data.total && <p className="scp-muted">当前范围没有其他匹配的会话。</p>}
     </div>
     {data && <div className="scp-foot">
-      <span className="scp-muted">{data.total>0 ? (cursor+1)+'–'+(cursor+data.items.length)+' / '+data.total : '0 项'}</span>
-      <button onClick={()=>refresh(revision+1)}>刷新</button>
-      <button disabled={!cursor} onClick={()=>setCursor(Math.max(0,cursor-12))}>上一页</button>
+      <span className="scp-muted">{data.total>0 ? (data.start+1)+'–'+(data.start+data.items.length)+' / '+data.total : '0 项'}</span>
+      <button onClick={reset}>刷新</button>
+      <button disabled={data.previousCursor==null} onClick={()=>setCursor(data.previousCursor)}>上一页</button>
       <button disabled={data.nextCursor==null} onClick={()=>setCursor(data.nextCursor)}>下一页</button>
     </div>}
   </>
