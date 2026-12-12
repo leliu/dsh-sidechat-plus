@@ -146,5 +146,14 @@ module.exports = async ({ ctx, post, a, say, requests, create, root, llm, holdNe
   } finally {
     stopped.model.select = original
   }
-  return { ...fixture, stopped: stopped.id }
+  const missing = await require('./origin.cjs').createFixture({
+    ctx,
+    post,
+    say,
+    create,
+    requests,
+    holdNext,
+    envelope,
+  })
+  return { ...fixture, stopped: stopped.id, missing }
 }

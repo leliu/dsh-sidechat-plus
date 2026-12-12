@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { join, resolve } from 'node:path'
 import { homedir, tmpdir } from 'node:os'
-import { existsSync, mkdtempSync, rmSync, realpathSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, realpathSync, readFileSync, readdirSync, renameSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const app = process.env.DSH_APP ?? '/Applications/DeepSeek Harness.app'
@@ -15,7 +15,23 @@ const script = fileURLToPath(new URL('../test/desktop/runner.cjs', import.meta.u
 for (const mode of ['bare', 'official']) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'sidechat-plus-test-')))
   try {
-    for (const phase of mode === 'bare' ? [mode] : [mode, 'restart']) {
+    const held = join(root, 'absent-origin')
+    let originDir
+    for (const phase of mode === 'bare' ? [mode] : [mode, 'restart', 'restored']) {
+      if (phase === 'restart') {
+        // The isolated test process has stopped. Only its mkdtemp is touched.
+        // Move one test session temporarily out of the fixture's catalog.
+        const { origin } = JSON.parse(readFileSync(join(root, 'fixture.json'), 'utf8')).missing
+        if (!/^session-[a-z0-9-]+$/.test(origin)) throw Error('Invalid isolated fixture')
+        const home = join(root, 'sessions')
+        const matches = readdirSync(home)
+          .map(dir => join(home, dir, origin))
+          .filter(p => existsSync(p))
+        if (matches.length !== 1) throw Error('Expected one isolated test session')
+        originDir = matches[0]
+        renameSync(originDir, held)
+      }
+      if (phase === 'restored') renameSync(held, originDir)
       const result = spawnSync(electron, [script, phase, side, runtime], {
         cwd: root,
         stdio: 'inherit',

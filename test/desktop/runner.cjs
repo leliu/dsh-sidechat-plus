@@ -14,7 +14,7 @@ const host = createRequire(join(base, 'package.json'))
 const dir = join(root, 'profiles/desktop')
 const pkgName = 'dsh-sidechat-plus'
 const sideName = '@deepseek-ai/dsh-client-ui-sidechat'
-const restart = mode === 'restart'
+const restart = mode === 'restart' || mode === 'restored'
 const full = mode === 'official' || packaged || restart
 let login
 for (const stream of [process.stdout, process.stderr]) {
@@ -200,7 +200,13 @@ async function main() {
     const saved = join(root, 'fixture.json')
     if (restart) {
       const fixture = JSON.parse(fs.readFileSync(saved, 'utf8'))
-      await require('./restart.cjs')({ ctx, post, requests, fixture })
+      await require('./origin.cjs').verify({
+        ctx,
+        post,
+        missing: fixture.missing,
+        restored: mode === 'restored',
+      })
+      if (mode === 'restart') await require('./restart.cjs')({ ctx, post, requests, fixture })
       return
     }
     const repo = join(root, 'sample')
