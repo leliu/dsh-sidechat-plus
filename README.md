@@ -4,7 +4,7 @@
 
 例如，主聊正在查线上问题，你可以在右边追问一段日志，选两条有用的回答放回主聊草稿。需要另一个会话接手时，可以指定收件人、发送内容，再查哪一轮处理了这封信。如果要同时改两套代码，分支时可以选择独立 Git 工作树。
 
-[逐项验收与差异](docs/acceptance.md) · [Desktop 操作记录](docs/desktop.md) · [设计与计划](docs/plan.md) · [完整对照表](docs/acceptance.csv)
+[0.1.0 分发验收](docs/verification-0.1.0.md) · [逐项验收与差异](docs/acceptance.md) · [Desktop 操作记录](docs/desktop.md) · [设计与计划](docs/plan.md) · [完整对照表](docs/acceptance.csv)
 
 ## 安装
 
