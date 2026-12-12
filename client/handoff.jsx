@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
 import { api } from './api.js'
+import { appendFiles,combine,MAX_BYTES,selectedText,sizeOf } from './compose.js'
 import { ModelChoice } from './model.jsx'
 import { Mail } from './mail.jsx'
 import { Browser,caption,shortId } from './browser.jsx'
@@ -45,6 +46,14 @@ function History({sessionId,row,quote,forward}) {
   const [error,setError]=useState('')
   const [tools,setTools]=useState(false)
   const [busy,setBusy]=useState(false)
+  const [selected,update]=useState(new Map())
+  const toggle=item=>{
+    const next=new Map(selected)
+    if(next.has(item.seq))next.delete(item.seq)
+    else next.set(item.seq,item)
+    update(next)
+  }
+  const block=()=>selectedText(selected.values(),caption(row),labels)
   const ctrl=useRef()
   useEffect(()=>{
     const c=ctrl.current=new AbortController()
@@ -67,17 +76,23 @@ function History({sessionId,row,quote,forward}) {
   }
   return <section>
     <div className="scp-foot"><span>对方的历史消息</span><label><input type="checkbox" checked={tools} disabled={busy}
-      onChange={e=>{setTools(e.target.checked);setPage({})}}/> 包含工具结果</label>
+      onChange={e=>{setTools(e.target.checked);update(new Map());setPage({})}}/> 包含工具结果</label>
       <button disabled={busy||data?.before==null} onClick={()=>setPage({before:data.before})}>更早</button>
       <button disabled={busy||data?.after==null} onClick={()=>setPage({after:data.after})}>更新</button>
       <button disabled={busy} onClick={()=>setPage({})}>刷新</button>
     </div>
     {error && <p role="alert" className="scp-error">{error}</p>}
+    {selected.size>0 && <div className="scp-foot scp-picked">
+      <span>已选 {selected.size} 条文字</span>
+      <button onClick={()=>update(new Map())}>清空</button>
+      <button onClick={()=>quote(block())}>引用所选</button>
+      <button onClick={()=>forward(block())}>转发所选</button>
+    </div>}
     <div className="scp-history">
       {!data && !error && <p className="scp-muted">正在读取…</p>}
       {data && !data.items.length && <p className="scp-muted">还没有可引用的消息。</p>}
       {data?.items.slice().reverse().map(item=><article key={item.seq}>
-        <div className="scp-foot"><span className="scp-muted">{labels[item.role]} · #{item.seq}{item.seq<data.inherited?' · 继承':''}{item.interrupted?' · 已中断':''}</span>
+        <div className="scp-foot"><span className="scp-muted">{item.nextOffset==null && item.text && <input aria-label={'选择消息 '+item.seq} type="checkbox" checked={selected.has(item.seq)} onChange={()=>toggle(item)}/>} {labels[item.role]} · #{item.seq}{item.seq<data.inherited?' · 继承':''}{item.interrupted?' · 已中断':''}</span>
           {item.nextOffset!=null ? <button disabled={busy} onClick={()=>expand(item)}>继续读取</button> : item.text && <>
             <button onClick={()=>quote(item.text)}>引用到当前草稿</button>
             <button onClick={()=>forward(item.text)}>转发</button>
@@ -101,6 +116,18 @@ export function Handoff({ctx,target,close,status,lock}) {
   const [pending,setPending]=useState(false)
   const [error,setError]=useState('')
   const request=useRef(null)
+  const upload=useRef(null)
+  const bytes=sizeOf(text)
+  const [reading,setReading]=useState(false)
+  const addFiles=async files=>{
+    if(!files.length || lock.current)return
+    setError('')
+    setReading(true)
+    lock.current=true
+    try {setText(await appendFiles(text,files))}
+    catch(e){setError(e.message)}
+    finally {setReading(false);lock.current=false}
+  }
   const sessionId=target.sessionId
   const select=(value,ref)=>{choose(value);changeModel(undefined);setReplyTo(ref);confirm(false);setError('');setReceipt(null)}
   const quote=value=>{
@@ -126,6 +153,7 @@ export function Handoff({ctx,target,close,status,lock}) {
     } catch(e){setError(e.message)}
     finally{setPending(false);lock.current=false}
   }
+  const blocked=pending||reading
   if(mail) return <>
     {error && <p className="scp-error" role="alert">{error}</p>}
     <Mail ctx={ctx} sessionId={sessionId} close={close} quote={quote} focusId={receipt?.messageId}
@@ -136,9 +164,9 @@ export function Handoff({ctx,target,close,status,lock}) {
     <Browser target={target} ctx={ctx} close={close} choose={select} mail={()=>setMail(true)}/>
   </>
   return <>
-    <div className="scp-foot"><button disabled={pending} onClick={()=>select(null)}>‹ 返回列表</button>
+    <div className="scp-foot"><button disabled={blocked} onClick={()=>select(null)}>‹ 返回列表</button>
       <span style={{flex:1}}/>
-      {!row.archived && <button disabled={pending} onClick={()=>openConversation(ctx,row).then(close).catch(e=>setError(e.message))}>打开会话 ↗</button>}
+      {!row.archived && <button disabled={blocked} onClick={()=>openConversation(ctx,row).then(close).catch(e=>setError(e.message))}>打开会话 ↗</button>}
     </div>
     <h3 className="scp-title">{caption(row)}</h3>
     <div className="scp-muted scp-dir" title={row.id}>{row.host?row.host+' · '+row.hostCwd:row.cwd || '无工作目录'} · {shortId(row.id)}{row.archived?' · 已归档':row.running?' · 运行中':''}</div>
@@ -150,14 +178,21 @@ export function Handoff({ctx,target,close,status,lock}) {
     </div> : !row.archived && status.send && <>
       {replyTo && <p className="scp-muted">回复来信 #{shortId(replyTo)}</p>}
       <textarea className="scp-input scp-write" aria-label="发送内容" placeholder="发送给这个会话，或从历史记录引用到当前草稿…"
-        value={text} onChange={e=>setText(e.target.value)} disabled={pending} rows={4}/>
-      <ModelChoice row={row} disabled={pending} value={selection} change={changeModel}/>
-      {row.otherFolder && <label className="scp-confirm"><input type="checkbox" disabled={pending} checked={confirmed} onChange={e=>confirm(e.target.checked)}/> 确认发往上面显示的其他目录</label>}
+        value={text} onChange={e=>setText(e.target.value)} disabled={blocked} rows={4}
+        onPaste={e=>{if(e.clipboardData.files.length){e.preventDefault();addFiles([...e.clipboardData.files])}}}
+        onDrop={e=>{if(e.dataTransfer.files.length){e.preventDefault();addFiles([...e.dataTransfer.files])}}}/>
+      <input hidden type="file" multiple ref={upload} onChange={e=>{addFiles([...e.target.files]);e.target.value=''}}/>
+      <div className="scp-foot scp-files">
+        <button type="button" disabled={blocked} onClick={()=>upload.current.click()}>{reading?'正在读取…':'加入文本文件'}</button>
+        <span className={bytes>MAX_BYTES?'scp-error':'scp-muted'}>{bytes>MAX_BYTES?'过长，请分段 · ':''}{(bytes/1024).toFixed(1)} / 256 KiB</span>
+      </div>
+      <ModelChoice row={row} disabled={blocked} value={selection} change={changeModel}/>
+      {row.otherFolder && <label className="scp-confirm"><input type="checkbox" disabled={blocked} checked={confirmed} onChange={e=>confirm(e.target.checked)}/> 确认发往上面显示的其他目录</label>}
       <div className="scp-foot"><span className="scp-muted">以会话来信送达 · 可能唤醒对方</span>
-        <button className="scp-primary" onClick={send} disabled={pending || !text.trim() || (row.otherFolder&&!confirmed)}>{pending?'投递中…':'确认发送'}</button></div>
+        <button className="scp-primary" onClick={send} disabled={blocked || bytes>MAX_BYTES || !text.trim() || (row.otherFolder&&!confirmed)}>{pending?'投递中…':'确认发送'}</button></div>
     </>}
     {!status.send && <p className="scp-muted">官方投递尚未启用。</p>}
-    {!row.otherFolder && status.query && !pending && <History sessionId={sessionId} row={row} quote={quote} forward={value=>{setText(value);select(null)}}/>}
+    {!row.otherFolder && status.query && <fieldset className="scp-read" disabled={blocked}><History sessionId={sessionId} row={row} quote={quote} forward={value=>{setText(combine(text,value));select(null)}}/></fieldset>}
     {row.otherFolder && <p className="scp-muted">历史读取限同目录，打开对方会话可查看详情。</p>}
   </>
 }

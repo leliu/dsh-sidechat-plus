@@ -85,3 +85,8 @@
 .scp-fork .scp-foot{margin-top:18px;flex-wrap:wrap}
 .scp-modal button.scp-isolate{border:1px solid var(--dsw-alias-border-l3,#8883)}
 .scp-fork .scp-error{overflow-wrap:anywhere}
+.scp-files{margin-top:2px;justify-content:space-between}
+.scp-picked{margin:6px 0;padding:3px 8px;border-radius:10px;background:var(--dsw-alias-interactive-bg-hover,#8882)}
+.scp-history input[type=checkbox]{vertical-align:middle;cursor:pointer}
+.scp-foot{flex-wrap:wrap}
+.scp-read{min-width:0;border:none;padding:0;margin:0}

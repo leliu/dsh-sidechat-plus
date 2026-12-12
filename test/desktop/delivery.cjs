@@ -69,5 +69,18 @@ module.exports = async ({ctx,post,a,side,b,c,create,root}) => {
   assert.equal((await post('wait',{sessionId:a.id,targets,timeoutMs:10})).timedOut,true)
   await post('wait',{sessionId:a.id,targets:[{threadId:fork.id,messageId:first}]},403)
   console.log('PASS linked delivery, completion, explicit reply, wait and resume cursors')
+  const long='表格示例\nA | B\n1 | 2\n'+('中文 😊 example\n'.repeat(6200))+'END-7829'
+  const full=await send(a,independent,long)
+  const log=await post('history',{sessionId:a.id,targetId:independent.id})
+  const firstBlock=log.items.find(m=>m.id===full)
+  assert.ok(firstBlock.nextOffset)
+  let combined=firstBlock.text,offset=firstBlock.nextOffset
+  while(offset!==null){
+    const {items:[piece]}=await post('history',{sessionId:a.id,targetId:independent.id,seq:firstBlock.seq,offset,maxChars:32000})
+    combined+=piece.text
+    offset=piece.nextOffset
+  }
+  assert.ok(combined.endsWith(long))
+  console.log('PASS long Unicode and Markdown text delivered and read back without truncation')
   return {first,side2,independent,send,envelope}
 }
