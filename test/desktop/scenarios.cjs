@@ -96,6 +96,7 @@ module.exports = async ({ctx,post,a,say,requests,create,root,llm}) => {
   assert.deepEqual(await owned(busy),['SLOW-QUEUE','first','third'])
   assert.deepEqual(await owned(child),['middle'])
   console.log('PASS move one of three queued inputs while the main task runs, preserving order')
+  await require('./attention.cjs')({ctx,create,a,say,post})
   const fixture=await require('./lifecycle.cjs')({ctx,create,say,post,envelope})
   // Model a lost restoration write on shutdown, preserving real route and request events.
   const stopped=await create()

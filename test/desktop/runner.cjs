@@ -83,7 +83,7 @@ async function main() {
         const user = [...options.messages].reverse().find(m => m.role === 'user' &&
           m.content?.some(c => c.type === 'text' && !c.text.startsWith('<system-reminder>')))
         const message = user?.content?.filter(c=>c.type==='text').at(-1)?.text ?? 'no-input'
-        if (message.includes('SLOW-')) await new Promise(done=>setTimeout(done,message.includes('SLOW-BUSY')?1250:650))
+        if (message.includes('SLOW-')) await new Promise(done=>setTimeout(done,message.includes('SLOW-ATTENTION')?1700:message.includes('SLOW-BUSY')?1250:650))
         const text = 'Echo ' + message.slice(-320)
         yield {type:'block-start',index:0,blockType:'text'}
         yield {type:'text-delta',index:0,text}
