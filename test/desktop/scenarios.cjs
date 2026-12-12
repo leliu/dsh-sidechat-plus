@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 
-module.exports = async ({ctx,post,a,say,requests,create,root,llm}) => {
+module.exports = async ({ctx,post,a,say,requests,create,root,llm,holdNext}) => {
   await say(a, 'START-203')
   const cut = (await a.session.readEvents()).at(-1).seq
   await say(a, 'AFTER-533')
@@ -97,6 +97,7 @@ module.exports = async ({ctx,post,a,say,requests,create,root,llm}) => {
   assert.deepEqual(await owned(child),['middle'])
   console.log('PASS move one of three queued inputs while the main task runs, preserving order')
   await require('./attention.cjs')({ctx,create,a,say,post})
+  await require('./independent.cjs')({ctx,create,say,post,requests,holdNext})
   const fixture=await require('./lifecycle.cjs')({ctx,create,say,post,envelope})
   // Model a lost restoration write on shutdown, preserving real route and request events.
   const stopped=await create()

@@ -75,11 +75,18 @@ async function main() {
     assert.equal(ctx.agentDefaultModel.currentSelection()?.provider,'local-audit','fixture must use only the local Echo adapter')
     const llm = host('@deepseek-ai/dsh-llm')
     const requests = []
+    let gate
+    function holdNext(){
+      assert.equal(gate,undefined)
+      gate=Promise.withResolvers()
+      return gate.resolve
+    }
     class Echo extends llm.LlmAdapter {
       async listModels(provider) { return [await this.resolveModel(provider,'demo'),await this.resolveModel(provider,'extended')] }
       async resolveModel(provider,id) { return {provider,id,name:'本地测试 '+id,context:{contextWindow:128000},reasoning:{efforts:[{id:'low',name:'Low'},{id:'high',name:'High'}]}} }
       async *stream(options) {
         requests.push(options)
+        if(gate){const pending=gate;gate=undefined;await pending.promise}
         const user = [...options.messages].reverse().find(m => m.role === 'user' &&
           m.content?.some(c => c.type === 'text' && !c.text.startsWith('<system-reminder>')))
         const message = user?.content?.filter(c=>c.type==='text').at(-1)?.text ?? 'no-input'
@@ -96,6 +103,11 @@ async function main() {
     const origin = new URL(ctx.webServer.getOrigin())
     assert.equal(origin.hostname,'127.0.0.1')
     assert.ok(login, 'expected a local login from our own test host')
+    const denied=await fetch(new URL('/api/sidechat-plus',origin),{
+      method:'POST',headers:{'content-type':'application/json','x-sidechat-plus':'1'},body:'{"op":"status"}',
+      redirect:'manual',signal:AbortSignal.timeout(3000),
+    })
+    assert.ok([401,403,404].includes(denied.status),'unauthenticated request returned '+denied.status)
     const start = new URL('/',origin)
     start.searchParams.set('token',decodeURIComponent(login))
     const res = await fetch(start,{redirect:'manual'})
@@ -137,7 +149,7 @@ async function main() {
     assert.equal(status.fork,true)
     console.log('PASS', mode, 'host', boot.getDshRuntimeVersion(), 'official provider count and authenticated API')
     if (full) {
-      const fixture=await require('./scenarios.cjs')({ctx,post,a,create,say,root,repo,workspace,requests,llm})
+      const fixture=await require('./scenarios.cjs')({ctx,post,a,create,say,root,repo,workspace,requests,llm,holdNext})
       fs.writeFileSync(saved,JSON.stringify(fixture))
     }
     if(full && worktreeRoot) await require('./worktree.cjs')({ctx,post,source,worktreeRoot,create,say})
