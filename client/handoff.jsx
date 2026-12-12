@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
 import { api } from './api.js'
+import { ModelChoice } from './model.jsx'
 import { Mail } from './mail.jsx'
 import { Browser,caption,shortId } from './browser.jsx'
 import { openConversation } from './navigation.js'
@@ -91,6 +92,7 @@ function History({sessionId,row,quote,forward}) {
 
 export function Handoff({ctx,target,close,status,lock}) {
   const [mail,setMail]=useState(false)
+  const [selection,changeModel]=useState()
   const [replyTo,setReplyTo]=useState()
   const [row,choose]=useState(null)
   const [text,setText]=useState(target.text??'')
@@ -100,7 +102,7 @@ export function Handoff({ctx,target,close,status,lock}) {
   const [error,setError]=useState('')
   const request=useRef(null)
   const sessionId=target.sessionId
-  const select=(value,ref)=>{choose(value);setReplyTo(ref);confirm(false);setError('');setReceipt(null)}
+  const select=(value,ref)=>{choose(value);changeModel(undefined);setReplyTo(ref);confirm(false);setError('');setReceipt(null)}
   const quote=value=>{
     const binding=ctx.sessions.binding(sessionId)
     if(binding && ctx.conversation.input.for(binding.ctx).insertQuote(value)) close()
@@ -111,12 +113,13 @@ export function Handoff({ctx,target,close,status,lock}) {
     lock.current=true
     setPending(true)
     setError('')
-    const args={sessionId,targetId:row.id,text,expected:{title:row.title,cwd:row.cwd},confirmFolder:confirmed,replyTo}
+    const args={sessionId,targetId:row.id,text,expected:{title:row.title,cwd:row.cwd},confirmFolder:confirmed,replyTo,selection}
     const previous=request.current
     const draft=JSON.stringify(args)
     try {
       if(previous?.draft!==draft)request.current={draft,requestId:crypto.randomUUID()}
       const result=await api('send',{...args,requestId:request.current.requestId})
+      changeModel(undefined)
       setReceipt(result)
       request.current=null
       setText('')
@@ -148,6 +151,7 @@ export function Handoff({ctx,target,close,status,lock}) {
       {replyTo && <p className="scp-muted">回复来信 #{shortId(replyTo)}</p>}
       <textarea className="scp-input scp-write" aria-label="发送内容" placeholder="发送给这个会话，或从历史记录引用到当前草稿…"
         value={text} onChange={e=>setText(e.target.value)} disabled={pending} rows={4}/>
+      <ModelChoice row={row} disabled={pending} value={selection} change={changeModel}/>
       {row.otherFolder && <label className="scp-confirm"><input type="checkbox" disabled={pending} checked={confirmed} onChange={e=>confirm(e.target.checked)}/> 确认发往上面显示的其他目录</label>}
       <div className="scp-foot"><span className="scp-muted">以会话来信送达 · 可能唤醒对方</span>
         <button className="scp-primary" onClick={send} disabled={pending || !text.trim() || (row.otherFolder&&!confirmed)}>{pending?'投递中…':'确认发送'}</button></div>

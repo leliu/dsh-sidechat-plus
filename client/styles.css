@@ -74,3 +74,6 @@
 .scp-small header{overflow-wrap:anywhere}
 .scp-small p{margin:4px 0 15px}
 .scp-small label{font-size:13px;color:var(--dsw-alias-label-secondary)}
+.scp-modal .scp-custom,.scp-model{font-size:13px;color:var(--dsw-alias-label-secondary);margin:6px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.scp-model select{font:inherit;max-width:230px;min-width:0;border-radius:9px;border:1px solid var(--dsw-alias-border-l3,#8883);background:var(--dsw-alias-bg-layer-1,Canvas);color:inherit;padding:6px 9px}
+.scp-model label{max-width:100%}
