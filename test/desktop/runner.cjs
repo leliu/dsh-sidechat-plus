@@ -74,6 +74,7 @@ async function main() {
     fs.writeFileSync(join(dir, 'cordis.yml'), '[]\n')
   }
   const patch = [
+    { id: 'locale', config: { preference: packaged ? 'en' : 'zh' } },
     { id: 'product-analytics', disabled: true },
     { id: 'desktop-product-telemetry', disabled: true },
     { id: 'agent-default-model', config: { provider: 'local-audit', model: 'demo' } },
@@ -104,6 +105,13 @@ async function main() {
       ctx.agentDefaultModel.currentSelection()?.provider,
       'local-audit',
       'fixture must use only the local Echo adapter',
+    )
+    assert.equal(
+      ctx
+        .get('settings')
+        .describe({ redactSecrets: true })
+        .find(e => e.ns === 'locale')?.value?.preference,
+      packaged ? 'en' : 'zh',
     )
     const llm = host('@deepseek-ai/dsh-llm')
     const requests = []

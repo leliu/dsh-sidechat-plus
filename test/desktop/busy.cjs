@@ -43,7 +43,7 @@ module.exports = async ({ ctx, post, a, side, create, say, envelope }) => {
     attempt(recipient, a, 'authorized-manual-call'),
   ])
   assert.equal(requests.filter(r => r.value?.message_id).length, 1)
-  assert.match(requests.find(r => r.isError)?.error?.message ?? '', /本轮已尝试/)
+  assert.match(requests.find(r => r.isError)?.error?.message ?? '', /本轮已尝试|Already attempted to send/)
   const retry = await attempt(recipient, a, ' authorized-manual-call ')
   assert.equal(retry.isError, true)
   await a.whenIdle()

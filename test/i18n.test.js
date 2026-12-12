@@ -79,3 +79,23 @@ test('simultaneous owner requests and host tools never leak language into one an
   )
   assert.equal(t('queue.title'), '侧边对话')
 })
+
+test('translated worktree and delivery checks preserve paths, scope and failure status', async () => {
+  const { project } = await import('../lib/git.js')
+  const { validateEnvelope } = await import('../lib/delivery.js')
+  await withLanguage('en', async () => {
+    assert.match((await project({ remote: true })).reason, /remote host/)
+    assert.equal(
+      t('tree.changed', { path: '/目录/{name}' }),
+      'The worktree changed. Check /目录/{name}. It won’t be overwritten or recreated.',
+    )
+    const rows = new Map([
+      ['a', { id: 'a', cwd: '/one' }],
+      ['b', { id: 'b', cwd: '/two' }],
+    ])
+    assert.throws(
+      () => validateEnvelope(rows, { sessionId: 'a', targetId: 'b', expected: { cwd: '/two' }, text: 'hi' }),
+      e => e.status === 403 && e.message === 'Confirm sending to another folder.',
+    )
+  })
+})
