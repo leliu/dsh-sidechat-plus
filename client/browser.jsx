@@ -1,3 +1,4 @@
+import { useFeedback, problem } from './feedback.js'
 import React, { useEffect, useState } from 'react'
 import { useText } from './i18n.js'
 import { api } from './api.js'
@@ -49,7 +50,7 @@ export function Browser({ target, ctx, close, choose, mail }) {
   const [query, setQuery] = useState('')
   const [cursor, setCursor] = useState(0)
   const [data, setData] = useState(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useFeedback()
   const [revision, refresh] = useState(0)
   useEffect(() => {
     const ctrl = new AbortController()
@@ -75,7 +76,7 @@ export function Browser({ target, ctx, close, choose, mail }) {
             if (!ctrl.signal.aborted) setData(result)
           })
           .catch(e => {
-            if (!ctrl.signal.aborted) setError(e.message)
+            if (!ctrl.signal.aborted) setError(e)
           })
       },
       query ? 150 : 0,
@@ -94,19 +95,19 @@ export function Browser({ target, ctx, close, choose, mail }) {
       await openConversation(ctx, row)
       close()
     } catch (e) {
-      setError(e.message)
+      setError(e)
     }
   }
   const restore = async row => {
     try {
       if (!row.parent || ctx.workspaces.list.getSnapshot().archivedSessionIds.includes(row.parent))
-        throw new Error(t('list.restoreSource'))
+        throw problem(t, 'list.restoreSource')
       await ctx.uiWorkspace.unarchiveSession(row.id)
       await ready(ctx, ctx.workspaces.list, s => !s.archivedSessionIds.includes(row.id))
       await openConversation(ctx, { ...row, archived: false })
       close()
     } catch (e) {
-      setError(e.message)
+      setError(e)
     }
   }
   return (

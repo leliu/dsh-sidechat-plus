@@ -1,3 +1,4 @@
+import { useFeedback } from './feedback.js'
 import React, { useEffect, useState } from 'react'
 import { useText } from './i18n.js'
 import { api } from './api.js'
@@ -6,7 +7,7 @@ export function ModelChoice({ ctx, row, value, change, disabled }) {
   const t = useText(ctx)
   const [load, setLoad] = useState(0)
   const [models, setModels] = useState()
-  const [error, setError] = useState('')
+  const [error, setError] = useFeedback()
   useEffect(() => {
     if (!load) return
     const abort = new AbortController()
@@ -16,7 +17,7 @@ export function ModelChoice({ ctx, row, value, change, disabled }) {
         if (!abort.signal.aborted) setModels(result)
       })
       .catch(e => {
-        if (!abort.signal.aborted) setError(e.message)
+        if (!abort.signal.aborted) setError(e)
       })
     return () => abort.abort()
   }, [load, row.id])

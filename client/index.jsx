@@ -1,3 +1,4 @@
+import { useFeedback } from './feedback.js'
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { dictionaries, namespace, translator, useText } from './i18n.js'
 import { api } from './api.js'
@@ -60,7 +61,7 @@ function Panel({ ctx, target, close }) {
     if (!lock.current) close()
   }
   const [status, setStatus] = useState(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useFeedback()
   const [attempt, retry] = useState(0)
   useEffect(() => {
     const dialog = ref.current
@@ -73,7 +74,7 @@ function Panel({ ctx, target, close }) {
     api(ctx, 'status', { sessionId: target.sessionId }, abort.signal)
       .then(setStatus)
       .catch(e => {
-        if (!abort.signal.aborted) setError(e.message)
+        if (!abort.signal.aborted) setError(e)
       })
     return () => abort.abort()
   }, [target, attempt])

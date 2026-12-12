@@ -1,3 +1,4 @@
+import { problem } from './feedback.js'
 import { translator } from './i18n.js'
 const sidePrefix = 'dsh-resource://sidechat/session/'
 export const sideAddress = id => sidePrefix + encodeURIComponent(id)
@@ -19,7 +20,7 @@ export function ready(ctx, store, pick, timeout = 6000) {
       stop()
       error ? reject(error) : resolve()
     }
-    const timer = setTimeout(() => finish(new Error(t('nav.timeout'))), timeout)
+    const timer = setTimeout(() => finish(problem(t, 'nav.timeout')), timeout)
     const stop = store.subscribe(() => {
       if (pick(store.getSnapshot())) finish()
     })
@@ -29,16 +30,16 @@ export function ready(ctx, store, pick, timeout = 6000) {
 
 export async function openConversation(ctx, row) {
   const t = translator(ctx)
-  if (row.archived) throw new Error(t('nav.restore'))
+  if (row.archived) throw problem(t, 'nav.restore')
   const home = row.kind === 'side' ? row.parent : row.id
   if (
     !home ||
     !ctx.sessions.list.getSnapshot().byId[home] ||
     ctx.workspaces.list.getSnapshot().archivedSessionIds.includes(home)
   ) {
-    throw new Error(t('nav.missing'))
+    throw problem(t, 'nav.missing')
   }
-  if (row.kind === 'side' && !ctx.get('remote.sidechat')) throw new Error(t('nav.enable'))
+  if (row.kind === 'side' && !ctx.get('remote.sidechat')) throw problem(t, 'nav.enable')
   if (ctx.sidebarRight.isFullscreen()) ctx.sidebarRight.exitFullscreen()
   if (ctx.sidebarRight.mounted.getSnapshot() !== home) ctx.uiWorkspace.openSession(home)
   if (row.kind === 'side') {

@@ -1,3 +1,4 @@
+import { useFeedback, problem } from './feedback.js'
 import React, { useEffect, useRef, useState } from 'react'
 import { useText } from './i18n.js'
 import { api } from './api.js'
@@ -92,7 +93,7 @@ function History({ ctx, sessionId, row, quote, forward }) {
 
   const [page, setPage] = useState({})
   const [data, setData] = useState()
-  const [error, setError] = useState('')
+  const [error, setError] = useFeedback()
   const [tools, setTools] = useState(false)
   const [busy, setBusy] = useState(false)
   const [selected, update] = useState(new Map())
@@ -113,7 +114,7 @@ function History({ ctx, sessionId, row, quote, forward }) {
         if (!c.signal.aborted) setData(res)
       })
       .catch(e => {
-        if (!c.signal.aborted) setError(e.message)
+        if (!c.signal.aborted) setError(e)
       })
     return () => c.abort()
   }, [page, tools, row, sessionId])
@@ -134,7 +135,7 @@ function History({ ctx, sessionId, row, quote, forward }) {
         ctrl.current.signal,
       )
       const more = next.items[0]
-      if (!more || more.id !== item.id) throw new Error(t('history.changed'))
+      if (!more || more.id !== item.id) throw problem(t, 'history.changed')
       setData({
         ...data,
         items: data.items.map(x =>
@@ -142,7 +143,7 @@ function History({ ctx, sessionId, row, quote, forward }) {
         ),
       })
     } catch (e) {
-      if (e.name !== 'AbortError') setError(e.message)
+      if (e.name !== 'AbortError') setError(e)
     } finally {
       setBusy(false)
     }
@@ -251,7 +252,7 @@ export function Handoff({ ctx, target, close, status, lock }) {
   const [confirmed, confirm] = useState(false)
   const [receipt, setReceipt] = useState()
   const [pending, setPending] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useFeedback()
   const request = useRef(null)
   const upload = useRef(null)
   const bytes = sizeOf(text)
@@ -264,7 +265,7 @@ export function Handoff({ ctx, target, close, status, lock }) {
     try {
       setText(await appendFiles(text, files, t))
     } catch (e) {
-      setError(e.message)
+      setError(e)
     } finally {
       setReading(false)
       lock.current = false
@@ -282,7 +283,7 @@ export function Handoff({ ctx, target, close, status, lock }) {
   const quote = value => {
     const binding = ctx.sessions.binding(sessionId)
     if (binding && ctx.conversation.input.for(binding.ctx).insertQuote(value)) close()
-    else setError(t('handoff.unavailable'))
+    else setError(problem(t, 'handoff.unavailable'))
   }
   const send = async () => {
     if (lock.current) return
@@ -308,7 +309,7 @@ export function Handoff({ ctx, target, close, status, lock }) {
       request.current = null
       setText('')
     } catch (e) {
-      setError(e.message)
+      setError(e)
     } finally {
       setPending(false)
       lock.current = false
@@ -366,7 +367,7 @@ export function Handoff({ ctx, target, close, status, lock }) {
             onClick={() =>
               openConversation(ctx, row)
                 .then(close)
-                .catch(e => setError(e.message))
+                .catch(e => setError(e))
             }
           >
             {t('handoff.open')}

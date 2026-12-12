@@ -56,7 +56,9 @@ test('simultaneous owner requests and host tools never leak language into one an
       }),
     )
     assert.equal(res.status, 400)
-    return (await res.json()).error
+    const data = await res.json()
+    assert.deepEqual(data.translations, { zh: '会话编号无效', en: 'Invalid session ID.' })
+    return data.error
   }
   assert.deepEqual(await Promise.all([request('en-US', true), request('zh-Hans')]), [
     'Invalid session ID.',

@@ -1,10 +1,11 @@
+import { useFeedback, LocalError, explain } from './feedback.js'
 import React, { useEffect, useRef, useState } from 'react'
-import { useText } from './i18n.js'
+import { localeOf, useText } from './i18n.js'
 import { api } from './api.js'
 
 export function Fork({ ctx, target, close, lock }) {
   const t = useText(ctx)
-  const [error, setError] = useState('')
+  const [error, setError] = useFeedback()
   const [busy, setBusy] = useState('')
   const [info, setInfo] = useState()
   const [copy, setCopy] = useState(false)
@@ -22,7 +23,7 @@ export function Fork({ ctx, target, close, lock }) {
         if (!abort.signal.aborted) setInfo(res)
       })
       .catch(e => {
-        if (!abort.signal.aborted) setError(e.message)
+        if (!abort.signal.aborted) setError(e)
       })
     return () => abort.abort()
   }, [sessionId, target.seq, load])
@@ -57,13 +58,18 @@ export function Fork({ ctx, target, close, lock }) {
       }
       open()
     } catch (e) {
-      const reason =
-        e.rpcError?.code === 'session/fork-unavailable'
-          ? t('fork.empty')
-          : e.rpcError?.code === 'session/workspace-attach-failed'
-            ? t('fork.notAttached')
-            : e.message
-      setError((created.current ? t('fork.exists') : '') + (reason || t('fork.failed')))
+      const createdAlready = !!created.current
+      setError(
+        new LocalError(() => {
+          const reason =
+            e.rpcError?.code === 'session/fork-unavailable'
+              ? t('fork.empty')
+              : e.rpcError?.code === 'session/workspace-attach-failed'
+                ? t('fork.notAttached')
+                : explain(e)
+          return (createdAlready ? t('fork.exists') : '') + (reason || t('fork.failed'))
+        }),
+      )
     } finally {
       lock.current = false
       setBusy('')
@@ -107,7 +113,7 @@ export function Fork({ ctx, target, close, lock }) {
                 {info.git.dirty && <small>{copy ? t('fork.staged') : t('fork.dirty')}</small>}
               </>
             ) : (
-              <small>{info.git.reason}</small>
+              <small>{info.git.reasons?.[localeOf(ctx)] ?? info.git.reason}</small>
             )}
           </div>
         </>

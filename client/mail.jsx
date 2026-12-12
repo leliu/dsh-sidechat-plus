@@ -1,3 +1,4 @@
+import { useFeedback } from './feedback.js'
 import React, { useEffect, useState } from 'react'
 import { localeOf, useText } from './i18n.js'
 import { api } from './api.js'
@@ -28,7 +29,7 @@ export function Mail({ sessionId, ctx, close, reply, quote, back, focusId, draft
   const [cursor, setCursor] = useState(0)
   const [revision, update] = useState(0)
   const [data, setData] = useState()
-  const [error, setError] = useState('')
+  const [error, setError] = useFeedback()
   useEffect(() => {
     const ctrl = new AbortController()
     let timer
@@ -41,7 +42,7 @@ export function Mail({ sessionId, ctx, close, reply, quote, back, focusId, draft
         setData(result)
         if (result.items.some(i => waiting.has(i.phase))) timer = setTimeout(load, 1800)
       } catch (e) {
-        if (!ctrl.signal.aborted) setError(e.message)
+        if (!ctrl.signal.aborted) setError(e)
       }
     }
     load()
@@ -55,7 +56,7 @@ export function Mail({ sessionId, ctx, close, reply, quote, back, focusId, draft
       await openConversation(ctx, peer)
       close()
     } catch (e) {
-      setError(e.message)
+      setError(e)
     }
   }
   return (

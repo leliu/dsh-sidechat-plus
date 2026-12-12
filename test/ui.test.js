@@ -158,7 +158,7 @@ async function start(t, handlers = {}) {
     assert.ok(handler, 'Missing handler ' + req.op)
     const value = await handler(req)
     return value instanceof Error
-      ? Response.json({ error: value.message }, { status: 409 })
+      ? Response.json({ error: value.message, translations: value.translations }, { status: 409 })
       : Response.json({ ok: true, value })
   }
   window.localStorage.clear()
@@ -491,9 +491,31 @@ test('switch between languages while offline and retain the forward preview on r
   assert.match(document.body.textContent, /Couldn’t connect to SideChat Plus/)
   offline = false
   await act(() => ctx.locale.setLocale('zh'))
+  assert.match(document.body.textContent, /暂时无法连接会话增强服务/)
+  assert.equal(posts.filter(p => p.op === 'status').length, 1)
   await click('重新连接')
   await act(() => tick(8))
   await click('交接')
   assert.equal(document.querySelector('textarea').value, '答复内容')
   assert.ok(!posts.some(x => x.op === 'send'))
+})
+
+test('a language change only repaints a failed host operation, keeping the draft, error and request count', async t => {
+  const { ctx, posts } = await start(t, {
+    list,
+    history,
+    send: () =>
+      Object.assign(new Error('收件会话已变化'), {
+        translations: { zh: '收件会话已变化', en: 'The recipient changed.' },
+      }),
+  })
+  await click('转发到会话')
+  await act(() => tick(8))
+  await click('交接')
+  await click('确认发送')
+  assert.match(document.body.textContent, /收件会话已变化/)
+  await act(() => ctx.locale.setLocale('en'))
+  assert.match(document.body.textContent, /The recipient changed\./)
+  assert.equal(document.querySelector('textarea').value, '答复内容')
+  assert.equal(posts.filter(p => p.op === 'send').length, 1)
 })
