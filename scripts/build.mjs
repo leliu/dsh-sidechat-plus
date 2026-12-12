@@ -1,6 +1,8 @@
+import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
 await build({
+  absWorkingDir: fileURLToPath(new URL('..', import.meta.url)),
   entryPoints: ['client/index.jsx'],
   bundle: true,
   loader: { '.css': 'text' },

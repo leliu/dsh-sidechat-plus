@@ -1,9 +1,9 @@
 {
   "name": "dsh-sidechat-plus",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "private": true,
-  "description": "为官方侧边对话增加分支来源、跨会话交接与回信追踪。",
+  "description": "Side conversations, branch navigation, message handoff and reply tracking for DeepSeek Harness Desktop.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/leliu/dsh-sidechat-plus.git"
@@ -23,7 +23,8 @@
     "icon.svg",
     "dist/client.js",
     "cordis.patch.yml",
-    "README.md"
+    "README.md",
+    "README.en.md"
   ],
   "engines": {
     "node": ">=22.19.0",
@@ -38,8 +39,7 @@
     "test:desktop": "npm run build && node scripts/test-desktop.mjs",
     "test:setup": "node scripts/test-setup.mjs",
     "profile": "node setup/desktop.cjs",
-    "bundle": "node scripts/bundle.mjs",
-    "prepack": "npm run build"
+    "bundle": "node scripts/bundle.mjs"
   },
   "dsh": {
     "bundle": {
@@ -59,6 +59,24 @@
         "@deepseek-ai/dsh-client-ui-input-trigger",
         "@deepseek-ai/dsh-client-locale"
       ]
+    },
+    "catalog": {
+      "category": "ui",
+      "summary": {
+        "en": "Trace branches, open side conversations, quote history and track messages and replies across sessions in DeepSeek Harness.",
+        "zh": "在 DeepSeek Harness 中追溯分支、打开侧聊、引用历史消息，查看跨会话投递与回信。"
+      },
+      "capabilities": [
+        "sessions",
+        "session-query",
+        "session-control",
+        "tools",
+        "conversation-ui",
+        "local-storage",
+        "filesystem",
+        "git",
+        "child-process"
+      ]
     }
   },
   "devDependencies": {
@@ -67,5 +85,14 @@
     "prettier": "3.9.10",
     "react": "19.3.1",
     "react-dom": "19.3.1"
-  }
+  },
+  "author": "leliu",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "sidechat",
+    "session",
+    "handoff",
+    "git-worktree"
+  ]
 }

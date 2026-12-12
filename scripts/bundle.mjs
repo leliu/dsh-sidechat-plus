@@ -24,6 +24,7 @@ const tgz = name + '-' + version + '.tgz'
 const zip = folder + '.zip'
 const shasum = file => createHash('sha256').update(readFileSync(file)).digest('hex')
 try {
+  await import('./build.mjs')
   mkdirSync(dest, { recursive: true })
   mkdirSync(kit)
   execFileSync('npm', ['pack', '--silent', '--pack-destination', kit, '--cache', join(scratch, 'cache')], {
