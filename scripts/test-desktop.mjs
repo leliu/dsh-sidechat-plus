@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { join, resolve } from 'node:path'
 import { homedir, tmpdir } from 'node:os'
-import { mkdtempSync, rmSync, realpathSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const app = process.env.DSH_APP ?? '/Applications/DeepSeek Harness.app'
@@ -13,16 +13,22 @@ const script = fileURLToPath(new URL('../test/desktop/runner.cjs', import.meta.u
 for (const mode of ['bare', 'official']) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'sidechat-plus-test-')))
   try {
-    const result = spawnSync(electron, [script, mode, side, runtime], {
-      cwd: root, stdio: 'inherit', timeout: 110000,
-      env: {
-        DSH_TEST_WORKTREE_POOL: process.env.DSH_TEST_WORKTREE_POOL, PATH: process.env.PATH, LANG: 'en_US.UTF-8', TMPDIR: tmpdir(),
-        HOME: root, DSH_HOME: root, ELECTRON_RUN_AS_NODE: '1', DSH_TELEMETRY_DISABLED: '1',
-        DSH_PRIMARY_RUNTIME: join(runtime, 'runtime/primary-runtime'),
-      },
-    })
-    if (result.error) throw result.error
-    if (result.status !== 0) process.exitCode = 1
+    for(const phase of mode==='bare'?[mode]:[mode,'restart']) {
+      const result = spawnSync(electron, [script, phase, side, runtime], {
+        cwd: root, stdio: 'inherit', timeout: 110000,
+        env: {
+          DSH_TEST_WORKTREE_POOL: process.env.DSH_TEST_WORKTREE_POOL, PATH: process.env.PATH, LANG: 'en_US.UTF-8', TMPDIR: tmpdir(),
+          HOME: root, DSH_HOME: root, ELECTRON_RUN_AS_NODE: '1', DSH_TELEMETRY_DISABLED: '1',
+          DSH_PRIMARY_RUNTIME: join(runtime, 'runtime/primary-runtime'),
+        },
+      })
+      if (result.error) throw result.error
+      if (result.status !== 0 || !existsSync(join(root,'pass-'+phase))) {
+        console.error('Harness scenario did not complete',phase)
+        process.exitCode = 1
+        break
+      }
+    }
   } finally {
     rmSync(root, { recursive: true, force: true })
   }

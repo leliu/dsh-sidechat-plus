@@ -14,7 +14,8 @@ const host = createRequire(join(base, 'package.json'))
 const dir = join(root, 'profiles/desktop')
 const pkgName = 'dsh-sidechat-plus'
 const sideName = '@deepseek-ai/dsh-client-ui-sidechat'
-const full = mode === 'official' || packaged
+const restart=mode==='restart'
+const full = mode === 'official' || packaged || restart
 let login
 for (const stream of [process.stdout, process.stderr]) {
   const write = stream.write.bind(stream)
@@ -28,7 +29,7 @@ async function main() {
   const boot = host('@deepseek-ai/dsh-app-boot')
   const { runProfile } = host('@deepseek-ai/dsh/profile-boot')
   const anchor = join(base, 'node_modules/@deepseek-ai/dsh/package.json')
-  if(!packaged) {
+  if(!packaged && !restart) {
     const install = join(dir, 'node_modules', pkgName)
     fs.mkdirSync(install, { recursive: true })
     for (const part of ['lib', 'dist', 'package.json', 'cordis.patch.yml']) {
@@ -60,7 +61,7 @@ async function main() {
     {insert:[{id:'tool-session-query',name:'@deepseek-ai/dsh-tool-session-query'}]})
   const worktreeRoot=process.env.DSH_TEST_WORKTREE_POOL
   if(full && worktreeRoot)patch.push({id:'sidechat-plus',config:{worktreeRoot}})
-  if(!packaged)fs.writeFileSync(join(dir,'cordis.patch.yml'), JSON.stringify(patch))
+  if(!packaged && !restart)fs.writeFileSync(join(dir,'cordis.patch.yml'), JSON.stringify(patch))
   process.chdir(dir)
   const profile = boot.loadProfileDirectory('dsh', dir, anchor)
   const overlay=join(root,'local-model.yml')
@@ -109,6 +110,12 @@ async function main() {
       assert.equal(response.status,expected,op+' '+text.slice(0,200))
       return JSON.parse(text).value
     }
+    const saved=join(root,'fixture.json')
+    if(restart) {
+      const fixture=JSON.parse(fs.readFileSync(saved,'utf8'))
+      await require('./restart.cjs')({ctx,post,requests,fixture})
+      return
+    }
     const repo = join(root,'sample')
     fs.mkdirSync(repo)
     const workspace = await ctx.workspaceRegistry.create(repo,'sample')
@@ -129,8 +136,11 @@ async function main() {
     for (const feature of ['side','query','send']) assert.equal(status[feature],full,JSON.stringify(status))
     assert.equal(status.fork,true)
     console.log('PASS', mode, 'host', boot.getDshRuntimeVersion(), 'official provider count and authenticated API')
-    if (full) await require('./scenarios.cjs')({ctx,post,a,create,say,root,repo,workspace,requests,llm})
+    if (full) {
+      const fixture=await require('./scenarios.cjs')({ctx,post,a,create,say,root,repo,workspace,requests,llm})
+      fs.writeFileSync(saved,JSON.stringify(fixture))
+    }
     if(full && worktreeRoot) await require('./worktree.cjs')({ctx,post,source,worktreeRoot,create,say})
   } finally { await ctx.fiber.dispose() }
 }
-main().then(()=>process.exit(0),error=>{console.error(error.stack);process.exit(1)})
+main().then(()=>{fs.writeFileSync(join(root,'pass-'+mode),'ok');process.exit(0)},error=>{console.error(error.stack);process.exit(1)})
