@@ -75,6 +75,16 @@ module.exports = async ({ ctx, post, a, side, b, c, create, root }) => {
   targets[0].afterCursor = done.completed[0].cursor
   assert.equal((await post('wait', { sessionId: a.id, targets, timeoutMs: 10 })).timedOut, true)
   await post('wait', { sessionId: a.id, targets: [{ threadId: fork.id, messageId: first }] }, 403)
+  const runTool = require('./tool.cjs')
+  const direct = await runTool(ctx, a, 'sidechat_relations', { sideIndex: 2 })
+  assert.equal(direct.items.length, 1)
+  assert.equal(direct.items[0].id, side2.id)
+  const idle = await runTool(ctx, a, 'sidechat_wait', { targets: [{ threadId: side.id }], timeoutMs: 0 })
+  assert.equal(idle.completed[0].phase, 'idle')
+  const observed = await runTool(ctx, a, 'sidechat_wait', { targets, timeoutMs: 1 })
+  assert.equal(observed.timedOut, true)
+  assert.equal(observed.observed[0].messageId, first)
+  console.log('PASS lossless model-facing relation, history and wait tool results')
   console.log('PASS linked delivery, completion, explicit reply, wait and resume cursors')
   const long = '表格示例\nA | B\n1 | 2\n' + '中文 😊 example\n'.repeat(6200) + 'END-7829'
   const full = await send(a, independent, long)
