@@ -55,6 +55,8 @@ async function main() {
   if (full) patch.push({id:'tool-session-control',disabled:false},
     {id:'session-query-sqlite',config:{path:':memory:',openAt:'first-search'}},
     {insert:[{id:'tool-session-query',name:'@deepseek-ai/dsh-tool-session-query'}]})
+  const worktreeRoot=process.env.DSH_TEST_WORKTREE_POOL
+  if(full && worktreeRoot)patch.push({id:'sidechat-plus',config:{worktreeRoot}})
   fs.writeFileSync(join(dir,'cordis.patch.yml'), JSON.stringify(patch))
   process.chdir(dir)
   const profile = boot.loadProfileDirectory('dsh', dir, anchor)
@@ -122,6 +124,7 @@ async function main() {
     assert.equal(status.fork,true)
     console.log('PASS', mode, 'host', boot.getDshRuntimeVersion(), 'official provider count and authenticated API')
     if (full) await require('./scenarios.cjs')({ctx,post,a,create,say,root,repo,workspace,requests,llm})
+    if(full && worktreeRoot) await require('./worktree.cjs')({ctx,post,source,worktreeRoot,create,say})
   } finally { await ctx.fiber.dispose() }
 }
 main().then(()=>process.exit(0),error=>{console.error(error.stack);process.exit(1)})

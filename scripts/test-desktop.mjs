@@ -16,7 +16,7 @@ for (const mode of ['bare', 'official']) {
     const result = spawnSync(electron, [script, mode, side, runtime], {
       cwd: root, stdio: 'inherit', timeout: 110000,
       env: {
-        PATH: process.env.PATH, LANG: 'en_US.UTF-8', TMPDIR: tmpdir(),
+        DSH_TEST_WORKTREE_POOL: process.env.DSH_TEST_WORKTREE_POOL, PATH: process.env.PATH, LANG: 'en_US.UTF-8', TMPDIR: tmpdir(),
         HOME: root, DSH_HOME: root, ELECTRON_RUN_AS_NODE: '1', DSH_TELEMETRY_DISABLED: '1',
         DSH_PRIMARY_RUNTIME: join(runtime, 'runtime/primary-runtime'),
       },
