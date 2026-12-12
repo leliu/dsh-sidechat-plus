@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { translator, useText } from './i18n.js'
+import { useText } from './i18n.js'
 import { api } from './api.js'
 import { openConversation, ready } from './navigation.js'
 import { describeStatus, useStatuses } from './status.js'
@@ -24,8 +24,7 @@ export function LinkIcon({ size = 17 }) {
     </svg>
   )
 }
-export const caption = (row, t = translator()) =>
-  row.title || (row.blank ? t('list.new') : t('list.untitled'))
+export const caption = (row, t) => row.title || (row.blank ? t('list.new') : t('list.untitled'))
 export const shortId = id => id?.slice(-8)
 
 export function Browser({ target, ctx, close, choose, mail }) {

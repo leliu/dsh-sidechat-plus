@@ -412,3 +412,61 @@ test('English session list and worktree controls retain the selected event and c
   assert.equal(posts.filter(p => p.op === 'cut').length, 1)
   assert.equal(posts.find(p => p.op === 'locate').copy, true)
 })
+
+test('English handoff and receipts keep quoted Chinese text and only send once on confirmation', async t => {
+  const { ctx, posts } = await start(t, {
+    list,
+    history,
+    models: () => ({
+      provider: 'p',
+      models: [{ id: 'm', name: 'Model A', efforts: [{ id: 'high', name: 'High' }] }],
+    }),
+    send: () => ({ messageId: 'm1' }),
+    receipts: () => ({
+      items: [
+        {
+          id: 'm1',
+          message: '答复内容',
+          answer: '回答',
+          phase: 'completed',
+          peer: row,
+          replyId: 'r1',
+          time: 1600000000000,
+        },
+      ],
+      total: 1,
+    }),
+  })
+  await act(() => ctx.locale.set('en'))
+  await click('Forward to a session')
+  await act(() => tick(10))
+  await click('Handoff')
+  const input = document.querySelector('textarea')
+  assert.equal(input.getAttribute('aria-label'), 'Message')
+  assert.equal(input.value, '答复内容')
+  await click('Select message 1')
+  await act(() => ctx.locale.set('zh'))
+  assert.equal(document.querySelector('textarea'), input)
+  assert.equal(input.value, '答复内容')
+  assert.equal(find('选择消息 1').checked, true)
+  await act(() => ctx.locale.set('en'))
+  await click('Forward selection')
+  await act(() => tick(10))
+  await click('Handoff')
+  await click('Use recipient’s model ▾')
+  await change('Model for this turn', 'm')
+  await change('Reasoning effort', 'high')
+  assert.ok(!posts.some(r => r.op === 'send'))
+  await click('Confirm and send')
+  const sent = posts.filter(r => r.op === 'send')
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].text, '答复内容\n\n[侧聊 · User #1]\n表格内容')
+  assert.equal(sent[0].selection.reasoningEffort, 'high')
+  await click('View receipt')
+  assert.match(document.body.textContent, /Turn completed/)
+  assert.match(document.body.textContent, /Reply received #r1/)
+  assert.match(document.body.textContent, /回答/)
+  await act(() => ctx.locale.set('zh'))
+  assert.match(document.body.textContent, /已收到回信 #r1/)
+  assert.equal(posts.filter(r => r.op === 'send').length, 1)
+})

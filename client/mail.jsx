@@ -1,27 +1,30 @@
 import React, { useEffect, useState } from 'react'
+import { localeOf, useText } from './i18n.js'
 import { api } from './api.js'
 import { caption, shortId } from './browser.jsx'
 import { openConversation } from './navigation.js'
 
-const labels = {
-  queued: '排队中',
-  delivered: '已投递',
-  processing: '正在处理',
-  attention: '需要处理',
-  completed: '该轮已完成',
-  aborted: '已停止',
-  blocked: '受阻',
-  interrupted: '已中断',
-  error: '处理失败',
-  archived: '已归档',
-  unavailable: '会话不可用',
-  'not-pending': '未消费，已离队',
-  'max-tokens': '达到长度限制',
-}
 const waiting = new Set(['queued', 'delivered', 'processing', 'attention'])
-const prompts = { approval: '等待审批', question: '等你回答', other: '等待操作' }
 
 export function Mail({ sessionId, ctx, close, reply, quote, back, focusId, draftPending }) {
+  const t = useText(ctx)
+  const labels = {
+    queued: t('mail.queued'),
+    delivered: t('mail.delivered'),
+    processing: t('mail.processing'),
+    attention: t('mail.attention'),
+    completed: t('mail.completed'),
+    aborted: t('mail.stopped'),
+    blocked: t('mail.blocked'),
+    interrupted: t('history.interrupted'),
+    error: t('status.error'),
+    archived: t('list.archived'),
+    unavailable: t('mail.unavailable'),
+    'not-pending': t('mail.removed'),
+    'max-tokens': t('mail.limit'),
+  }
+  const prompts = { approval: t('status.approval'), question: t('mail.answer'), other: t('mail.action') }
+
   const [cursor, setCursor] = useState(0)
   const [revision, update] = useState(0)
   const [data, setData] = useState()
@@ -58,30 +61,30 @@ export function Mail({ sessionId, ctx, close, reply, quote, back, focusId, draft
   return (
     <section>
       <div className="scp-foot">
-        <button onClick={back}>{draftPending ? '‹ 返回未确认的投递' : '‹ 会话列表'}</button>
+        <button onClick={back}>{draftPending ? t('mail.back') : t('mail.list')}</button>
         <span style={{ flex: 1 }} />
-        <button onClick={() => update(revision + 1)}>刷新</button>
+        <button onClick={() => update(revision + 1)}>{t('common.refresh')}</button>
         <button disabled={!cursor} onClick={() => setCursor(cursor - 8)}>
-          上一页
+          {t('common.previous')}
         </button>
         <button disabled={data?.nextCursor == null} onClick={() => setCursor(data.nextCursor)}>
-          下一页
+          {t('common.next')}
         </button>
       </div>
-      <p className="scp-muted">仅记录启用增强后收发的消息。处理完成和主动回信分别标明。</p>
+      <p className="scp-muted">{t('mail.help')}</p>
       {error && (
         <p className="scp-error" role="alert">
           {error}
         </p>
       )}
-      {!data && !error && <p>正在查收…</p>}
-      {data && !data.items.length && <p>还没有收发记录。</p>}
+      {!data && !error && <p>{t('mail.check')}</p>}
+      {data && !data.items.length && <p>{t('mail.empty')}</p>}
       <div className="scp-mail">
         {data?.items.map(item => (
           <article key={item.id} className={item.id === focusId ? 'scp-selected' : ''}>
             <div className="scp-current">
-              <span>{item.incoming ? '来自' : '发给'}</span>
-              <strong>{item.peer ? caption(item.peer) : '已不可用'}</strong>
+              <span>{item.incoming ? t('mail.from') : t('mail.to')}</span>
+              <strong>{item.peer ? caption(item.peer, t) : t('mail.missing')}</strong>
               <span title={item.id}>#{shortId(item.id)}</span>
               <span style={{ marginLeft: 'auto' }}>
                 {item.pending?.map(k => prompts[k]).join(' · ') || labels[item.phase] || item.phase}
@@ -95,30 +98,31 @@ export function Mail({ sessionId, ctx, close, reply, quote, back, focusId, draft
             )}
             {item.answer && (
               <details open={item.id === focusId}>
-                <summary>查看该轮回答{item.shared ? '（这一轮含多条来信）' : ''}</summary>
+                <summary>{t(item.shared ? 'mail.shared' : 'mail.view')}</summary>
                 <div className="scp-text">
                   {item.answer}
                   {item.truncated ? '…' : ''}
                 </div>
                 {item.truncated ? (
-                  <small>请在收件会话查看完整回答。</small>
+                  <small>{t('mail.full')}</small>
                 ) : (
-                  !draftPending && <button onClick={() => quote(item.answer)}>引用到当前草稿</button>
+                  !draftPending && <button onClick={() => quote(item.answer)}>{t('common.quote')}</button>
                 )}
               </details>
             )}
             <div className="scp-foot">
               <span className="scp-muted">
-                {new Date(item.time).toLocaleString()}
+                {new Date(item.time).toLocaleString(localeOf(ctx) === 'zh' ? 'zh-CN' : 'en')}
                 {item.replyId
-                  ? (item.incoming ? ' · 已回信 #' : ' · 已收到回信 #') + shortId(item.replyId)
+                  ? ' · ' +
+                    t(item.incoming ? 'mail.sentReply' : 'mail.receivedReply', { id: shortId(item.replyId) })
                   : ''}
-                {item.replyTo ? ' · 回复 #' + shortId(item.replyTo) : ''}
+                {item.replyTo ? ' · ' + t('mail.inReply', { id: shortId(item.replyTo) }) : ''}
               </span>
               {!draftPending && item.peer && !item.peer.archived && (
                 <>
-                  <button onClick={() => open(item.peer)}>打开</button>
-                  {item.incoming && <button onClick={() => reply(item)}>回复来信</button>}
+                  <button onClick={() => open(item.peer)}>{t('common.open')}</button>
+                  {item.incoming && <button onClick={() => reply(item)}>{t('mail.reply')}</button>}
                 </>
               )}
             </div>

@@ -46,3 +46,13 @@ test('binary data and oversized input are rejected without silently sending part
   rows.get('b').host = 'elsewhere'
   assert.throws(() => validateEnvelope(rows, { ...args, confirmFolder: true }), /重新选择/)
 })
+
+test('English headings preserve file names and content literally', async () => {
+  const { translator } = await import('../client/i18n.js')
+  const en = translator({ locale: { getSnapshot: () => ({ active: 'en' }) } })
+  assert.equal(
+    await appendFiles('hello', [new File(['正文 $&'], '测试.txt')], en),
+    'hello\n\n[Text file 测试.txt]\n正文 $&',
+  )
+  await assert.rejects(appendFiles('', [new File(['x'], 'x.jpg', { type: 'image/jpeg' })], en), /text only/)
+})
