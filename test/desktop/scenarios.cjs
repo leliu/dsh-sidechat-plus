@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 
-module.exports = async ({ctx,post,a,say,requests,create,root}) => {
+module.exports = async ({ctx,post,a,say,requests,create,root,llm}) => {
   await say(a, 'START-203')
   const cut = (await a.session.readEvents()).at(-1).seq
   await say(a, 'AFTER-533')
@@ -44,4 +44,20 @@ module.exports = async ({ctx,post,a,say,requests,create,root}) => {
   assert.equal(earlier.items.at(-1).text,'Echo START-203')
   console.log('PASS read-only metadata, inherited boundaries and history pagination')
   await require('./delivery.cjs')({ctx,post,a,side,b,c,create,root})
+  const busy=await create()
+  const slow=say(busy,'SLOW-QUEUE')
+  const input=text=>llm.createUserMessage({content:[{type:'text',text}],source:{kind:'user'}})
+  const items=['first','middle','third'].map(input)
+  for(const item of items)busy.followup(item)
+  const moving={sessionId:busy.id,itemId:items[1].id,expected:'middle'}
+  await post('move',{...moving,expected:'changed'},409)
+  const moved=await post('move',moving)
+  const child=ctx.agents.get(moved.id)
+  await post('move',moving,409)
+  await Promise.all([slow,child.whenIdle()])
+  const owned=async agent=>(await agent.session.readEvents(agent.session.inheritedEventCount))
+    .filter(e=>e.type==='user/message' && e.data.source.kind==='user').map(e=>e.data.content[0].text)
+  assert.deepEqual(await owned(busy),['SLOW-QUEUE','first','third'])
+  assert.deepEqual(await owned(child),['middle'])
+  console.log('PASS move one of three queued inputs while the main task runs, preserving order')
 }

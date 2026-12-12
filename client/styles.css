@@ -62,3 +62,8 @@
 .scp-mail .scp-foot,.scp-mail article details,.scp-mail .scp-text{margin-top:8px}
 .scp-mail .scp-foot span{font-size:12px}
 .scp-mail .scp-text{max-height:98px}
+.scp-move{padding:5px 12px;color:var(--dsw-alias-label-secondary);font-size:13px}
+.scp-move summary{cursor:pointer}
+.scp-move>div{margin-top:6px}
+.scp-move strong{font-weight:400}
+.scp-move button{margin-left:auto;cursor:pointer;border:none;background:var(--dsw-alias-interactive-bg-hover,#8881);border-radius:8px;color:inherit;padding:5px 9px;flex:none}

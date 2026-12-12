@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api } from './api.js'
+import { installQueueDock } from './queue.jsx'
 import { installCommands } from './commands.js'
 import { Fork } from './fork.jsx'
 import { Handoff, installForwarding } from './handoff.jsx'
@@ -51,6 +52,7 @@ export function apply(ctx) {
   const subscribe = cb => { listeners.add(cb); return () => listeners.delete(cb) }
   installForwarding(ctx,show)
   installCommands(ctx,show)
+  installQueueDock(ctx)
   function OpenButton({sessionId,useSessions}) {
     const hidden = useSessions(list => list.byId[sessionId]?.origin === 'subagent')
     return hidden || !sessionId ? null : <button type="button" className="scp-link" title="会话关系与交接"
