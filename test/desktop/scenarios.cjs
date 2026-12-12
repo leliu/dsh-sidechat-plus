@@ -132,6 +132,7 @@ module.exports = async ({ ctx, post, a, say, requests, create, root, llm, holdNe
   await require('./compaction.cjs')({ ctx, create, say, post })
   await require('./attention.cjs')({ ctx, create, a, say, post })
   await require('./independent.cjs')({ ctx, create, say, post, requests, holdNext })
+  await require('./references.cjs')({ ctx, create, say, requests })
   const fixture = await require('./lifecycle.cjs')({ ctx, create, say, post, envelope })
   // Model a lost restoration write on shutdown, preserving real route and request events.
   const stopped = await create()
