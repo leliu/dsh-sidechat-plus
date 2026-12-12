@@ -70,3 +70,10 @@ test('attention, resume cursor, timeout and cancellation are independent of targ
   ac.abort()
   await assert.rejects(pending, { name: 'AbortError' })
 })
+
+test('internal tree events alongside an ordinary handoff are not a second mail receipt', () => {
+  const tracked = track(events, 'mine', { cursor: 8 }, true, id => id === 'mine')
+  assert.equal(tracked.phase, 'completed')
+  assert.equal(tracked.shared, false)
+  assert.equal(tracked.answer, 'new')
+})
