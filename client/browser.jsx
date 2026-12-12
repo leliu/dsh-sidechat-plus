@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { api } from './api.js'
-import { openConversation } from './navigation.js'
+import { openConversation,ready } from './navigation.js'
+import { describeStatus,useStatuses } from './status.js'
 
 export function LinkIcon({ size=17 }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none"
@@ -15,6 +16,7 @@ export const caption = row => row.title || (row.blank ? '新对话' : '未命名
 export const shortId = id => id?.slice(-8)
 
 export function Browser({target,ctx,close,choose,mail}) {
+  const statuses=useStatuses(ctx)
   const [filter,setFilter] = useState('all')
   const [query,setQuery] = useState('')
   const [cursor,setCursor] = useState(0)
@@ -37,6 +39,15 @@ export function Browser({target,ctx,close,choose,mail}) {
     try { await openConversation(ctx,row); close() }
     catch (e) { setError(e.message) }
   }
+  const restore=async row=>{
+    try{
+      if(!row.parent || ctx.workspaces.list.getSnapshot().archivedSessionIds.includes(row.parent)) throw new Error('请先恢复来源会话。')
+      await ctx.uiWorkspace.unarchiveSession(row.id)
+      await ready(ctx.workspaces.list,s=>!s.archivedSessionIds.includes(row.id))
+      await openConversation(ctx,{...row,archived:false})
+      close()
+    }catch(e){setError(e.message)}
+  }
   return <>
     {data && <div className="scp-current"><span>当前</span><strong>{caption(data.current)}</strong>
       {data.current.cut!=null && <span>从事件 {data.current.cut} 分支</span>}</div>}
@@ -54,10 +65,11 @@ export function Browser({target,ctx,close,choose,mail}) {
         <button onClick={()=>choose ? choose(row) : open(row)} className="scp-item" title={row.title+' · '+row.id}
           disabled={row.archived && !choose}>
           <strong>{caption(row)}</strong>
-          <small>{row.running?'运行中 · ':''}{row.kind==='side' && row.relation!=='side'?'侧聊 · ':''}{shortId(row.id)}{row.otherFolder?' · '+row.cwd:''}</small>
+          <small>{describeStatus(statuses.get(row.id),row)&&<b className="scp-status">{describeStatus(statuses.get(row.id),row)} · </b>}{row.kind==='side' && row.relation!=='side'?'侧聊 · ':''}{shortId(row.id)}{row.otherFolder?' · '+row.cwd:''}</small>
         </button>
         {choose && <button onClick={()=>choose(row)}>{row.archived?'查看':'交接'}</button>}
         {!row.archived && <button onClick={()=>open(row)}>打开</button>}
+        {row.archived && row.kind==='side' && <button onClick={()=>restore(row)}>恢复并打开</button>}
       </div>)}
       {data && !data.total && <p className="scp-muted">当前范围没有其他匹配的会话。</p>}
     </div>

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api } from './api.js'
+import { useReadVisible,useStatuses } from './status.js'
 import { installQueueDock } from './queue.jsx'
 import { installCommands } from './commands.js'
 import { Fork } from './fork.jsx'
@@ -53,10 +54,17 @@ export function apply(ctx) {
   installForwarding(ctx,show)
   installCommands(ctx,show)
   installQueueDock(ctx)
-  function OpenButton({sessionId,useSessions}) {
-    const hidden = useSessions(list => list.byId[sessionId]?.origin === 'subagent')
-    return hidden || !sessionId ? null : <button type="button" className="scp-link" title="会话关系与交接"
-      aria-label="会话关系与交接" onClick={() => show({ sessionId })}><LinkIcon/></button>
+  function OpenButton({sessionId,useSessions,useWorkspaces}) {
+    const ref=useRef(null)
+    const status=useStatuses(ctx)
+    const origin=useSessions(s=>s.byId[sessionId]?.origin)
+    const archived=useWorkspaces(s=>s.archivedSessionIds)
+    const unread=useSessions(s=>Object.values(s.byId).filter(row=>row.parentId===sessionId &&
+      row.origin==='side' && status.get(row.id)?.completionUnread && !archived.includes(row.id)).length)
+    useReadVisible(ctx,ref,sessionId,origin==='side' && status.get(sessionId)?.completionUnread)
+    const label=unread?'会话关系与交接 · '+unread+' 个侧聊未读':'会话关系与交接'
+    return origin==='subagent' || !sessionId ? null : <button ref={ref} type="button" className="scp-link scp-open" title={label}
+      aria-label={label} onClick={() => show({ sessionId })}><LinkIcon/>{unread>0&&<i>{unread}</i>}</button>
   }
   ctx.effect(() => ctx.slots.inject('conversation.input.right', () => ctx.slots.register({
     name:'conversation.input.right', id:'sidechat-plus.open', order:20,
