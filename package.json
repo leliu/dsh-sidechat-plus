@@ -39,7 +39,9 @@
     "test:desktop": "npm run build && node scripts/test-desktop.mjs",
     "test:setup": "node scripts/test-setup.mjs",
     "profile": "node setup/desktop.cjs",
-    "bundle": "node scripts/bundle.mjs"
+    "bundle": "node scripts/bundle.mjs",
+    "market:index": "node scripts/market-index.mjs",
+    "market:check": "node scripts/check-index.cjs"
   },
   "dsh": {
     "bundle": {
