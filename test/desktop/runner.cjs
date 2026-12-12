@@ -6,14 +6,15 @@ const assert = require('node:assert/strict')
 const [mode, sidePath, resources] = process.argv.slice(2)
 const root = process.cwd()
 assert.equal(process.env.DSH_HOME, root)
-assert.match(root, /sidechat-plus-test-[\w-]+$/)
+const packaged=mode==='packaged'
+assert.match(root,packaged?/dsh-setup-test-[\w-]+\/(default|existing)$/:/sidechat-plus-test-[\w-]+$/)
 const source = resolve(__dirname, '../..')
 const base = join(resources, 'app.asar/dsh')
 const host = createRequire(join(base, 'package.json'))
 const dir = join(root, 'profiles/desktop')
 const pkgName = 'dsh-sidechat-plus'
 const sideName = '@deepseek-ai/dsh-client-ui-sidechat'
-const full = mode === 'official'
+const full = mode === 'official' || packaged
 let login
 for (const stream of [process.stdout, process.stderr]) {
   const write = stream.write.bind(stream)
@@ -27,45 +28,50 @@ async function main() {
   const boot = host('@deepseek-ai/dsh-app-boot')
   const { runProfile } = host('@deepseek-ai/dsh/profile-boot')
   const anchor = join(base, 'node_modules/@deepseek-ai/dsh/package.json')
-  const install = join(dir, 'node_modules', pkgName)
-  fs.mkdirSync(install, { recursive: true })
-  for (const part of ['lib', 'dist', 'package.json', 'cordis.patch.yml']) {
-    fs.cpSync(join(source, part), join(install, part), { recursive: true })
+  if(!packaged) {
+    const install = join(dir, 'node_modules', pkgName)
+    fs.mkdirSync(install, { recursive: true })
+    for (const part of ['lib', 'dist', 'package.json', 'cordis.patch.yml']) {
+      fs.cpSync(join(source, part), join(install, part), { recursive: true })
+    }
+    const deps = { [pkgName]: require(join(install, 'package.json')).version }
+    if (full) {
+      const sideInfo = require(join(sidePath, 'package.json'))
+      assert.equal(sideInfo.name, sideName)
+      assert.equal(sideInfo.version, boot.getDshRuntimeVersion(), 'SideChat must match the tested Desktop version')
+      deps[sideName] = sideInfo.version
+      fs.cpSync(sidePath, join(dir, 'node_modules', sideName), { recursive: true, dereference: true,
+        filter: p => !p.startsWith(join(sidePath,'node_modules')) })
+    }
+    const bundles = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-desktop-host',
+      ...(full ? [sideName] : []), pkgName]
+    fs.writeFileSync(join(dir,'package.json'), JSON.stringify({
+      name:'dsh-profile-desktop', private:true, dependencies:deps, dsh:{ profile:{ bundles } },
+    }))
+    fs.writeFileSync(join(dir,'cordis.yml'), '[]\n')
   }
-  const deps = { [pkgName]: require(join(install, 'package.json')).version }
-  if (full) {
-    const sideInfo = require(join(sidePath, 'package.json'))
-    assert.equal(sideInfo.name, sideName)
-    assert.equal(sideInfo.version, boot.getDshRuntimeVersion(), 'SideChat must match the tested Desktop version')
-    deps[sideName] = sideInfo.version
-    fs.cpSync(sidePath, join(dir, 'node_modules', sideName), { recursive: true, dereference: true,
-      filter: p => !p.startsWith(join(sidePath,'node_modules')) })
-  }
-  const bundles = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-desktop-host',
-    ...(full ? [sideName] : []), pkgName]
-  fs.writeFileSync(join(dir,'package.json'), JSON.stringify({
-    name:'dsh-profile-desktop', private:true, dependencies:deps, dsh:{ profile:{ bundles } },
-  }))
-  fs.writeFileSync(join(dir,'cordis.yml'), '[]\n')
   const patch = [
     { id:'product-analytics', disabled:true }, { id:'desktop-product-telemetry', disabled:true },
     { id:'agent-default-model', config:{provider:'local-audit', model:'demo'} },
     { id:'session-title-llm', disabled:true },
   ]
-  if (full) patch.push({id:'tool-session-control',disabled:false},
+  if (full && !packaged) patch.push({id:'tool-session-control',disabled:false},
     {id:'session-query-sqlite',config:{path:':memory:',openAt:'first-search'}},
     {insert:[{id:'tool-session-query',name:'@deepseek-ai/dsh-tool-session-query'}]})
   const worktreeRoot=process.env.DSH_TEST_WORKTREE_POOL
   if(full && worktreeRoot)patch.push({id:'sidechat-plus',config:{worktreeRoot}})
-  fs.writeFileSync(join(dir,'cordis.patch.yml'), JSON.stringify(patch))
+  if(!packaged)fs.writeFileSync(join(dir,'cordis.patch.yml'), JSON.stringify(patch))
   process.chdir(dir)
   const profile = boot.loadProfileDirectory('dsh', dir, anchor)
+  const overlay=join(root,'local-model.yml')
+  if(packaged)fs.writeFileSync(overlay,JSON.stringify(patch))
   const { ctx } = await runProfile({
     environment:boot.loadLayeredEnv('dsh'), profile:'desktop',
-    resolvedProfile:{profile,installAnchor:anchor}, patchFiles:[],
+    resolvedProfile:{profile,installAnchor:anchor}, patchFiles:packaged?[overlay]:[],
     args:['--no-open','--host','127.0.0.1','--port','0'],
   })
   try {
+    assert.equal(ctx.agentDefaultModel.currentSelection()?.provider,'local-audit','fixture must use only the local Echo adapter')
     const llm = host('@deepseek-ai/dsh-llm')
     const requests = []
     class Echo extends llm.LlmAdapter {

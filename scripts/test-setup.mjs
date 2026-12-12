@@ -38,6 +38,20 @@ function fixture(variant,patch){
   return {profile,root,read,write,bundles,config,run,text:()=>readFileSync(config,'utf8')}
 }
 
+function exercise(profile){
+  const app=process.env.DSH_APP??'/Applications/DeepSeek Harness.app'
+  const resources=join(app,'Contents/Resources')
+  const result=spawnSync(join(app,'Contents/MacOS/DeepSeek Harness'),
+    [join(project,'test/desktop/runner.cjs'),'packaged','-',resources],{
+      cwd:profile.root,timeout:120000,encoding:'utf8',
+      env:{HOME:profile.root,DSH_HOME:profile.root,ELECTRON_RUN_AS_NODE:'1',DSH_TELEMETRY_DISABLED:'1',
+        DSH_PRIMARY_RUNTIME:join(resources,'runtime/primary-runtime'),TMPDIR:tmpdir(),PATH:process.env.PATH,LANG:'en_US.UTF-8'},
+    })
+  assert.equal(result.status,0,result.stdout+result.stderr)
+  assert.match(result.stdout+result.stderr,/PASS move one of three/)
+  console.log('PASS host startup and full scenario replay against installed tarballs')
+}
+
 let tarball
 try {
   const pack=spawnSync('npm',['pack','--pack-destination',dir,'--cache',join(dir,'npm-cache')],{cwd:project,encoding:'utf8'})
@@ -56,11 +70,12 @@ try {
   bare.run('upgrade')
   assert.equal(bare.text(),live)
   assert.deepEqual(bare.bundles(),[...base,official,plus])
+  exercise(bare)
   bare.run('remove')
   assert.deepEqual(bare.bundles(),base)
   assert.equal(bare.text(),initial)
   console.log('PASS default Desktop profile, official package manager install, re-install, upgrade and removal')
-  const custom=fixture('existing','# existing tools\n- id: tool-session-control\n  disabled: false\n- id: session-query-sqlite\n  config:\n    openAt: first-search\n- insert:\n    - id: personal-query\n      name: "@deepseek-ai/dsh-tool-session-query"\n')
+  const custom=fixture('existing','# existing tools\n- id: tool-session-control\n  disabled: false\n- id: session-query-sqlite\n  config:\n    path: ":memory:"\n    openAt: first-search\n- insert:\n    - id: personal-query\n      name: "@deepseek-ai/dsh-tool-session-query"\n')
   const prev=custom.text()
   custom.run('install')
   assert.equal(custom.text(),prev)
@@ -75,6 +90,7 @@ try {
   custom.run('install')
   assert.deepEqual(custom.bundles(),[...base,official,plus])
   assert.equal(custom.text(),prev)
+  exercise(custom)
   custom.run('remove')
   assert.equal(custom.read().dependencies[official],before)
   assert.equal(custom.text(),prev)

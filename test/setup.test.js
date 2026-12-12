@@ -9,13 +9,13 @@ const full=[{id:'c',name:CONTROL},{id:'i',name:INDEX,config:{path:'keep.sqlite',
 test('default host enables its own control and preserves the selected index path',()=>{
   const {install,patches}=plan(bare)
   assert.deepEqual(install,[SIDE,PLUS])
-  assert.deepEqual(patches,[{id:'control',disabled:false},{id:'search',config:{openAt:'first-search'}},{insert:[{id:'tool-session-query',name:QUERY}]}])
+  assert.deepEqual(patches,[{id:'control',disabled:false},{id:'search',config:{openAt:'first-search',path:'keep.sqlite'}},{insert:[{id:'tool-session-query',name:QUERY}]}])
 })
 test('preinstalled and isolated official components are reused, conflicting instances are reported',()=>{
   assert.deepEqual(plan(full).patches,[])
   assert.deepEqual(plan(full).install,[])
   const grouped=[...bare,{id:'side',name:SIDE},{group:true,id:'plugin',isolate:{sessionQuery:true},config:[
-    {id:'custom-query',name:QUERY},{id:'custom-index',name:INDEX,config:{openAt:'first-search'}}]}]
+    {id:'custom-query',name:QUERY},{id:'custom-index',name:INDEX,config:{openAt:'first-search',path:':memory:'}}]}]
   assert.deepEqual(plan(grouped).patches,[{id:'control',disabled:false}])
   assert.deepEqual(plan(grouped).install,[PLUS])
   assert.throws(()=>plan([...full,{id:'other',name:SIDE}]),/重复/)

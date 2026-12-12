@@ -38,8 +38,13 @@ function plan(entries) {
   const indices=rows.filter(row=>row.name===INDEX && domain(row)===(query && domain(query)))
   if(indices.length!==1 || indices[0].blocked || !indices[0].id)throw Error('无法唯一定位官方会话查询索引。')
   const index=indices[0]
-  if(!index.config?.openAt || index.config.openAt==='never')
-    patches.push({id:index.id,config:{openAt:'first-search'}})
+  // Cordis replaces the whole config object. Keep any existing path and
+  // index settings or the required path disappears and the host cannot boot.
+  if(!index.config?.path || !index.config?.openAt || index.config.openAt==='never') {
+    const config={...index.config,path:index.config?.path||':memory:'}
+    if(!config.openAt || config.openAt==='never')config.openAt='first-search'
+    patches.push({id:index.id,config})
+  }
   if(!query) {
     if(rows.some(row=>row.id==='tool-session-query'))throw Error('已有插件占用 tool-session-query，请先确认。')
     patches.push({insert:[{id:'tool-session-query',name:QUERY}]})
