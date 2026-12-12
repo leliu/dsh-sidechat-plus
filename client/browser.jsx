@@ -54,7 +54,7 @@ export function Browser({target,ctx,close,choose,mail}) {
         <button onClick={()=>choose ? choose(row) : open(row)} className="scp-item" title={row.title+' · '+row.id}
           disabled={row.archived && !choose}>
           <strong>{caption(row)}</strong>
-          <small>{row.running?'运行中 · ':''}{row.kind==='side'?'侧聊 · ':''}{shortId(row.id)}{row.otherFolder?' · '+row.cwd:''}</small>
+          <small>{row.running?'运行中 · ':''}{row.kind==='side' && row.relation!=='side'?'侧聊 · ':''}{shortId(row.id)}{row.otherFolder?' · '+row.cwd:''}</small>
         </button>
         {choose && <button onClick={()=>choose(row)}>{row.archived?'查看':'交接'}</button>}
         {!row.archived && <button onClick={()=>open(row)}>打开</button>}

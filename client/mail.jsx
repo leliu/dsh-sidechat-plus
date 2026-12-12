@@ -58,7 +58,7 @@ export function Mail({sessionId,ctx,close,reply,quote,back,focusId}) {
         </details>}
         <div className="scp-foot">
           <span className="scp-muted">{new Date(item.time).toLocaleString()}
-            {item.replyId?' · 已收到回信 #'+shortId(item.replyId):''}
+            {item.replyId?(item.incoming?' · 已回信 #':' · 已收到回信 #')+shortId(item.replyId):''}
             {item.replyTo?' · 回复 #'+shortId(item.replyTo):''}
           </span>
           {item.peer && !item.peer.archived && <>

@@ -6,7 +6,7 @@
 .scp-body{padding:6px 22px 24px}
 .scp-deps{padding:0;list-style:none;display:grid;gap:10px}
 .scp-deps li{display:flex;gap:12px;justify-content:space-between;align-items:center}
-.scp-deps span{color:#198261}
+.scp-deps span{color:var(--dsw-alias-label-positive,light-dark(#127651,#53c99c))}
 .scp-deps em,.scp-error{color:#c76815;font-style:normal}
 .scp-muted{opacity:.72;line-height:1.65;font-size:13px}
 .scp-link{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:30px;height:30px;cursor:pointer;border:none;border-radius:var(--dsw-radius-md,9px);color:var(--dsw-alias-label-secondary);background:transparent}
@@ -31,7 +31,7 @@
 .scp-item strong{font-weight:500}
 .scp-item small{font-size:12px}
 .scp-pill{font-size:12px;min-width:62px;border-radius:8px;background:var(--dsw-alias-interactive-bg-hover,#8881);color:var(--dsw-alias-label-secondary,GrayText);text-align:center;padding:4px 7px}
-.scp-parent,.scp-side,.scp-branch{background:#4b80f316;color:var(--dsw-alias-label-link,#4275de)}
+.scp-parent,.scp-side,.scp-branch{background:#4b80f31c;color:light-dark(#335fbd,#97baff)}
 .scp-foot{margin:12px 0 0;justify-content:flex-end;font-size:13px}
 .scp-foot>span:first-child{margin-right:auto}
 .scp-modal details{margin-top:16px;font-size:13px;color:var(--dsw-alias-label-secondary,GrayText)}
