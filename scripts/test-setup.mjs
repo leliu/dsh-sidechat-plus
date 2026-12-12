@@ -12,6 +12,31 @@ const plus = 'dsh-sidechat-plus'
 const official = '@deepseek-ai/dsh-client-ui-sidechat'
 const base = ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-desktop-host']
 const main = join(project, 'setup/desktop.cjs')
+const { version } = JSON.parse(readFileSync(join(project, 'package.json')))
+const folder = 'SideChat-Plus-' + version + '-macOS'
+const kit = join(dir, '验收 安装包', folder)
+const commands = {
+  check: '1-检查组件.command',
+  install: '2-安装.command',
+  upgrade: '3-更新.command',
+  remove: '4-撤销安装.command',
+}
+function prepareKit() {
+  let zip = process.env.DSH_SETUP_ZIP
+  if (!zip) {
+    const bundle = spawnSync(process.execPath, [join(project, 'scripts/bundle.mjs'), dir], {
+      cwd: project,
+      encoding: 'utf8',
+    })
+    assert.equal(bundle.status, 0, bundle.stderr)
+    zip = join(dir, folder + '.zip')
+  }
+  const extract = spawnSync('unzip', ['-q', resolve(zip), '-d', join(dir, '验收 安装包')], {
+    encoding: 'utf8',
+  })
+  assert.equal(extract.status, 0, extract.stderr)
+  return join(kit, plus + '-' + version + '.tgz')
+}
 function fixture(variant, patch) {
   const root = join(dir, variant)
   const profile = join(root, 'profiles/desktop')
@@ -28,23 +53,29 @@ function fixture(variant, patch) {
     join(profile, 'pnpm-workspace.yaml'),
     "packages:\n  - '.'\nnodeLinker: hoisted\nautoInstallPeers: false\n",
   )
-  const run = mode => {
-    const proc = spawnSync(process.execPath, [main, mode], {
-      cwd: dir,
-      timeout: 130000,
-      encoding: 'utf8',
-      env: {
-        PATH: process.env.PATH,
-        LANG: 'en_US.UTF-8',
-        HOME: root,
-        TMPDIR: tmpdir(),
-        DSH_HOME: root,
-        DSH_APP: process.env.DSH_APP,
-        DSH_PLUS_TGZ: tarball,
-        DSH_SIDECHAT_TGZ: side && resolve(side),
-        DSH_SETUP_OFFLINE: side ? '1' : '0',
+  const run = (mode, input = 'y\n') => {
+    const fromZip = variant === 'default'
+    const proc = spawnSync(
+      fromZip ? join(kit, commands[mode]) : process.execPath,
+      fromZip ? [] : [main, mode],
+      {
+        input,
+        cwd: dir,
+        timeout: 130000,
+        encoding: 'utf8',
+        env: {
+          PATH: process.env.PATH,
+          LANG: 'en_US.UTF-8',
+          HOME: root,
+          TMPDIR: tmpdir(),
+          DSH_HOME: root,
+          DSH_APP: process.env.DSH_APP,
+          DSH_PLUS_TGZ: fromZip ? undefined : tarball,
+          DSH_SIDECHAT_TGZ: side && resolve(side),
+          DSH_SETUP_OFFLINE: side ? '1' : '0',
+        },
       },
-    })
+    )
     if (proc.status !== 0)
       throw Error(variant + ' ' + mode + ' ' + (proc.error?.message ?? '') + proc.stdout + proc.stderr)
     return proc.stdout
@@ -81,16 +112,15 @@ function exercise(profile) {
 
 let tarball
 try {
-  const pack = spawnSync('npm', ['pack', '--pack-destination', dir, '--cache', join(dir, 'npm-cache')], {
-    cwd: project,
-    encoding: 'utf8',
-  })
-  assert.equal(pack.status, 0, pack.stderr)
-  tarball = join(dir, pack.stdout.trim().split('\n').at(-1))
+  tarball = prepareKit()
   const bare = fixture('default', '# local settings\n[]\n')
   const initial = bare.text()
   assert.match(bare.run('check'), /待安装.*sidechat/)
   assert.equal(bare.text(), initial)
+  bare.run('install', 'n\n')
+  assert.equal(bare.text(), initial)
+  assert.deepEqual(bare.bundles(), base)
+  assert.deepEqual(bare.read().dependencies, {})
   bare.run('install')
   assert.deepEqual(bare.bundles(), [...base, official, plus])
   const live = bare.text()
@@ -105,7 +135,7 @@ try {
   assert.deepEqual(bare.bundles(), base)
   assert.equal(bare.text(), initial)
   console.log(
-    'PASS default Desktop profile, official package manager install, re-install, upgrade and removal',
+    'PASS macOS ZIP launchers from a Unicode path, cancel, install, re-install, upgrade and removal',
   )
   const custom = fixture(
     'existing',
