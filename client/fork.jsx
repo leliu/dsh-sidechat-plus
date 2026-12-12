@@ -66,11 +66,12 @@ export function Fork({ctx,target,close,lock}) {
       </div>
     </>}
     {error && <p role="alert" className="scp-error">{error}{!child && <button onClick={()=>retry(load+1)}>刷新</button>}</p>}
+    {child && error && info?.git.available && <p className="scp-muted">改用当前目录会复用这个分支。若 Git 已创建工作树，会保留已有文件。</p>}
     {busy && <p role="status">{busy}</p>}
     <div className="scp-foot">
       <button disabled={!!busy} onClick={close}>{child?'关闭':'取消'}</button>
       {child && !busy && <button onClick={open}>查看已建分支</button>}
-      <button disabled={!!busy||!info} className="scp-primary" onClick={()=>create(false)}>在当前目录分支</button>
+      <button disabled={!!busy||!info} className="scp-primary" onClick={()=>create(false)}>{child?'改用当前目录':'在当前目录分支'}</button>
       {info?.git.available && <button disabled={!!busy} className="scp-isolate" onClick={()=>create(true)}>{child?'重试独立工作树':'在新工作树分支'}</button>}
     </div>
   </section>
