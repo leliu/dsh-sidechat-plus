@@ -1,9 +1,11 @@
 import React, { useState } from 'react'
+import { useText } from './i18n.js'
 import { api } from './api.js'
 import { ready, openConversation } from './navigation.js'
 
 export function installQueueDock(ctx) {
   function QueueSide({ sessionId, useProjection, useSessions }) {
+    const t = useText(ctx)
     const inbox = useProjection('inbox')
     const origin = useSessions(s => s.byId[sessionId]?.origin)
     const [busy, setBusy] = useState(false)
@@ -20,7 +22,7 @@ export function installQueueDock(ctx) {
         if (ctx.sidebarRight.mounted.getSnapshot() === sessionId)
           await openConversation(ctx, { id, kind: 'side', parent: sessionId })
       } catch (e) {
-        input.notify('error', moved ? '消息已移到侧聊。请从会话面板打开。' : e.message)
+        input.notify('error', moved ? t('queue.moved') : e.message)
       } finally {
         setBusy(false)
       }
@@ -32,14 +34,14 @@ export function installQueueDock(ctx) {
         .join('')
     return (
       <details className="scp-move">
-        <summary>{busy ? '正在移到侧聊…' : '将排队的问题移到侧聊'}</summary>
+        <summary>{busy ? t('queue.busy') : t('queue.title')}</summary>
         {rows.map((m, index) => (
           <div key={m.id} className="scp-current">
             <strong title={text(m)}>
-              {index + 1}. {text(m) || '附件'}
+              {index + 1}. {text(m) || t('queue.attachment')}
             </strong>
             <button disabled={busy} type="button" onClick={() => move(m)}>
-              移到侧聊
+              {t('queue.action')}
             </button>
           </div>
         ))}

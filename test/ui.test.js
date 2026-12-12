@@ -380,3 +380,35 @@ test('Harness locale changes update shortcuts, commands and a mounted confirmati
   await act(() => ctx.locale.set('zh'))
   find('会话关系与交接 · 1 个侧聊未读')
 })
+
+test('English session list and worktree controls retain the selected event and copy setting on switch', async t => {
+  const { ctx, posts, forks } = await start(t, {
+    list: () => ({ ...list(), current: { title: '工作', cut: 8 }, items: [{ ...row, sideIndex: 1 }] }),
+    cut: req => ({
+      seq: req.atSeq,
+      cwd: '/工作',
+      git: { available: true, dirty: true, head: '0123456789abc' },
+    }),
+    locate: () => ({ directory: '/worktree' }),
+  })
+  await act(() => ctx.locale.set('en'))
+  find('Back to source')
+  await click('Conversations and handoff · 1 unread side conversation')
+  await act(() => tick(8))
+  find('Find sessions')
+  find('Handoff')
+  assert.match(document.body.textContent, /工作Branched at event 8/)
+  assert.match(document.body.textContent, /Unread · No. 1/)
+  await click('Close')
+  await click('Choose branch folder')
+  assert.match(document.body.textContent, /event #13/)
+  assert.match(document.body.textContent, /From commit 0123456789/)
+  const copy = document.querySelector('.scp-project input')
+  await act(() => copy.click())
+  await act(() => ctx.locale.set('zh'))
+  assert.equal(copy.checked, true)
+  await click('在新工作树分支')
+  assert.equal(forks.length, 1)
+  assert.equal(posts.filter(p => p.op === 'cut').length, 1)
+  assert.equal(posts.find(p => p.op === 'locate').copy, true)
+})

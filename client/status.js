@@ -8,16 +8,20 @@ export function useStatuses(ctx) {
     service ? () => service.getSnapshot() : () => empty,
   )
 }
-export function describeStatus(status, row) {
+export function describeStatus(status, row, t) {
   const pending = status?.pendingInteraction?.kind
   if (pending)
     return (
-      { approval: '等待审批', question: '等待回答', questions: '等待回答', plan: '等待审核' }[pending] ??
-      '等待处理'
+      {
+        approval: t('status.approval'),
+        question: t('status.answer'),
+        questions: t('status.answer'),
+        plan: t('status.plan'),
+      }[pending] ?? t('status.wait')
     )
-  if (status?.running ?? row.running) return '运行中'
-  if (status?.completionFailed) return '处理失败'
-  if (status?.completionUnread) return '未读'
+  if (status?.running ?? row.running) return t('status.running')
+  if (status?.completionFailed) return t('status.error')
+  if (status?.completionUnread) return t('status.unread')
   return ''
 }
 

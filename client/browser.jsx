@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { translator, useText } from './i18n.js'
 import { api } from './api.js'
 import { openConversation, ready } from './navigation.js'
 import { describeStatus, useStatuses } from './status.js'
@@ -23,25 +24,27 @@ export function LinkIcon({ size = 17 }) {
     </svg>
   )
 }
-const relation = {
-  parent: '直接来源',
-  branch: '分支',
-  side: '侧聊',
-  sibling: '同级',
-  ancestor: '上游',
-  descendant: '下游',
-  other: '其他',
-}
-const tabs = [
-  ['all', '本目录'],
-  ['related', '关联会话'],
-  ['allFolders', '所有目录'],
-  ['archived', '已归档'],
-]
-export const caption = row => row.title || (row.blank ? '新对话' : '未命名会话')
+export const caption = (row, t = translator()) =>
+  row.title || (row.blank ? t('list.new') : t('list.untitled'))
 export const shortId = id => id?.slice(-8)
 
 export function Browser({ target, ctx, close, choose, mail }) {
+  const t = useText(ctx)
+  const relation = {
+    parent: t('relation.parent'),
+    branch: t('relation.branch'),
+    side: t('relation.side'),
+    sibling: t('relation.sibling'),
+    ancestor: t('relation.ancestor'),
+    descendant: t('relation.descendant'),
+    other: t('relation.other'),
+  }
+  const tabs = [
+    ['all', t('list.folder')],
+    ['related', t('list.related')],
+    ['allFolders', t('list.all')],
+    ['archived', t('list.archived')],
+  ]
   const statuses = useStatuses(ctx)
   const [filter, setFilter] = useState('all')
   const [query, setQuery] = useState('')
@@ -97,7 +100,7 @@ export function Browser({ target, ctx, close, choose, mail }) {
   const restore = async row => {
     try {
       if (!row.parent || ctx.workspaces.list.getSnapshot().archivedSessionIds.includes(row.parent))
-        throw new Error('请先恢复来源会话。')
+        throw new Error(t('list.restoreSource'))
       await ctx.uiWorkspace.unarchiveSession(row.id)
       await ready(ctx, ctx.workspaces.list, s => !s.archivedSessionIds.includes(row.id))
       await openConversation(ctx, { ...row, archived: false })
@@ -110,9 +113,9 @@ export function Browser({ target, ctx, close, choose, mail }) {
     <>
       {data && (
         <div className="scp-current">
-          <span>当前</span>
-          <strong>{caption(data.current)}</strong>
-          {data.current.cut != null && <span>从事件 {data.current.cut} 分支</span>}
+          <span>{t('list.current')}</span>
+          <strong>{caption(data.current, t)}</strong>
+          {data.current.cut != null && <span>{t('list.event', { event: data.current.cut })}</span>}
         </div>
       )}
       <div className="scp-tabs">
@@ -130,7 +133,7 @@ export function Browser({ target, ctx, close, choose, mail }) {
         ))}
         {mail && (
           <button style={{ marginLeft: 'auto' }} onClick={mail}>
-            收发记录
+            {t('list.mail')}
           </button>
         )}
       </div>
@@ -138,8 +141,8 @@ export function Browser({ target, ctx, close, choose, mail }) {
         className="scp-input"
         type="search"
         value={query}
-        aria-label="查找会话"
-        placeholder="按标题、会话编号或目录查找"
+        aria-label={t('list.search')}
+        placeholder={t('list.placeholder')}
         onChange={event => {
           setQuery(event.target.value)
           setCursor(0)
@@ -148,12 +151,12 @@ export function Browser({ target, ctx, close, choose, mail }) {
       {error && (
         <p className="scp-error" role="alert">
           {error}
-          <button onClick={reset}>刷新</button>
+          <button onClick={reset}>{t('common.refresh')}</button>
         </p>
       )}
-      {filter === 'allFolders' && <p className="scp-muted">可打开其他目录的会话。查询历史只限同一目录。</p>}
+      {filter === 'allFolders' && <p className="scp-muted">{t('list.scope')}</p>}
       <div className="scp-rows">
-        {!data && !error && <div className="scp-muted">正在查找会话…</div>}
+        {!data && !error && <div className="scp-muted">{t('list.loading')}</div>}
         {data?.items.map(row => (
           <div key={row.id} className="scp-row">
             <span className={'scp-pill scp-' + row.relation}>{relation[row.relation]}</span>
@@ -163,38 +166,42 @@ export function Browser({ target, ctx, close, choose, mail }) {
               title={row.title + ' · ' + row.id}
               disabled={row.archived && !choose}
             >
-              <strong>{caption(row)}</strong>
+              <strong>{caption(row, t)}</strong>
               <small>
-                {describeStatus(statuses.get(row.id), row) && (
-                  <b className="scp-status">{describeStatus(statuses.get(row.id), row)} · </b>
+                {describeStatus(statuses.get(row.id), row, t) && (
+                  <b className="scp-status">{describeStatus(statuses.get(row.id), row, t)} · </b>
                 )}
-                {row.kind === 'side' && row.relation !== 'side' ? '侧聊 · ' : ''}
-                {row.sideIndex ? '第 ' + row.sideIndex + ' 个 · ' : ''}
+                {row.kind === 'side' && row.relation !== 'side' ? t('relation.side') + ' · ' : ''}
+                {row.sideIndex ? t('list.index', { number: row.sideIndex }) + ' · ' : ''}
                 {shortId(row.id)}
                 {row.host ? ' · ' + row.host : ''}
                 {row.otherFolder ? ' · ' + row.cwd : ''}
               </small>
             </button>
-            {choose && <button onClick={() => choose(row)}>{row.archived ? '查看' : '交接'}</button>}
-            {!row.archived && <button onClick={() => open(row)}>打开</button>}
-            {row.archived && row.kind === 'side' && <button onClick={() => restore(row)}>恢复并打开</button>}
+            {choose && (
+              <button onClick={() => choose(row)}>{row.archived ? t('list.view') : t('list.handoff')}</button>
+            )}
+            {!row.archived && <button onClick={() => open(row)}>{t('common.open')}</button>}
+            {row.archived && row.kind === 'side' && (
+              <button onClick={() => restore(row)}>{t('list.restore')}</button>
+            )}
           </div>
         ))}
-        {data && !data.total && <p className="scp-muted">当前范围没有其他匹配的会话。</p>}
+        {data && !data.total && <p className="scp-muted">{t('list.empty')}</p>}
       </div>
       {data && (
         <div className="scp-foot">
           <span className="scp-muted">
             {data.total > 0
               ? data.start + 1 + '–' + (data.start + data.items.length) + ' / ' + data.total
-              : '0 项'}
+              : t('list.zero')}
           </span>
-          <button onClick={reset}>刷新</button>
+          <button onClick={reset}>{t('common.refresh')}</button>
           <button disabled={data.previousCursor == null} onClick={() => setCursor(data.previousCursor)}>
-            上一页
+            {t('common.previous')}
           </button>
           <button disabled={data.nextCursor == null} onClick={() => setCursor(data.nextCursor)}>
-            下一页
+            {t('common.next')}
           </button>
         </div>
       )}

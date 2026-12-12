@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react'
+import { useText } from './i18n.js'
 import { api } from './api.js'
 import { openConversation } from './navigation.js'
 
 export function installSource(ctx, show) {
   function Source({ sessionId, useSessions, useWorkspaces }) {
+    const t = useText(ctx)
     const [source, setSource] = useState(null)
     const parent = useSessions(s => (source?.sessionId === sessionId ? s.byId[source.parent] : undefined))
     const archived = useWorkspaces(s => s.archivedSessionIds)
@@ -19,7 +21,7 @@ export function installSource(ctx, show) {
     }, [sessionId])
     if (!source || sessionId !== source.sessionId) return null
     const unavailable = !parent || archived.includes(parent.id)
-    const label = !parent ? '来源不可用' : unavailable ? '来源已归档' : '返回来源'
+    const label = !parent ? t('source.unavailable') : unavailable ? t('source.archived') : t('source.back')
     const open = () => {
       if (unavailable) {
         show({ sessionId })
@@ -34,7 +36,7 @@ export function installSource(ctx, show) {
     return (
       <button
         className="scp-origin"
-        title={(parent?.displayTitle ?? '会话已不可用') + ' · 事件 ' + source.cut}
+        title={t('source.hint', { name: parent?.displayTitle ?? t('source.missing'), event: source.cut })}
         onClick={open}
       >
         <svg
