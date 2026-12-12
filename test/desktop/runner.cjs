@@ -143,6 +143,7 @@ async function main() {
           .find(
             m =>
               m.role === 'user' &&
+              m.source?.kind !== 'model-selection' &&
               m.content?.some(c => c.type === 'text' && !c.text.startsWith('<system-reminder>')),
           )
         const message = user?.content?.filter(c => c.type === 'text').at(-1)?.text ?? 'no-input'

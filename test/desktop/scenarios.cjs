@@ -131,6 +131,7 @@ module.exports = async ({ ctx, post, a, say, requests, create, root, llm, holdNe
   await require('./options.cjs')({ ctx, create, say, post, requests, holdNext, envelope })
   await require('./compaction.cjs')({ ctx, create, say, post })
   await require('./attention.cjs')({ ctx, create, a, say, post })
+  await require('./interrupted.cjs')({ ctx, create, post, requests, holdNext, envelope })
   await require('./independent.cjs')({ ctx, create, say, post, requests, holdNext })
   await require('./tree.cjs')({ ctx, create, post, requests, holdNext })
   await require('./references.cjs')({ ctx, create, say, requests })
