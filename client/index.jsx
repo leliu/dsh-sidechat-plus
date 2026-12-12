@@ -67,20 +67,22 @@ function Panel({ ctx, target, close }) {
   }
   const [status, setStatus] = useState(null)
   const [error, setError] = useState('')
+  const [attempt, retry] = useState(0)
   useEffect(() => {
     const dialog = ref.current
     dialog.showModal()
+    return () => dialog.close()
+  }, [target])
+  useEffect(() => {
     const abort = new AbortController()
+    setError('')
     api('status', { sessionId: target.sessionId }, abort.signal)
       .then(setStatus)
       .catch(e => {
         if (!abort.signal.aborted) setError(e.message)
       })
-    return () => {
-      abort.abort()
-      dialog.close()
-    }
-  }, [target])
+    return () => abort.abort()
+  }, [target, attempt])
   return (
     <dialog
       className="scp-modal"
@@ -101,6 +103,9 @@ function Panel({ ctx, target, close }) {
         {error ? (
           <p role="alert" className="scp-error">
             {error}
+            <button type="button" onClick={() => retry(i => i + 1)}>
+              重新连接
+            </button>
           </p>
         ) : target.mode === 'fork' ? (
           <Fork target={target} ctx={ctx} lock={lock} close={exit} />

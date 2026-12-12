@@ -291,3 +291,50 @@ test('quoting a reply uses the existing composer, never dispatches a message', a
   )
   assert.equal(document.querySelector('dialog'), null)
 })
+
+test('a disconnected panel reconnects in place without losing the selected text', async t => {
+  let disconnected = true
+  await start(t, {
+    list,
+    history,
+    status: () => {
+      if (disconnected) {
+        disconnected = false
+        throw new TypeError('Network error')
+      }
+      return { side: true, send: true, query: true, fork: true }
+    },
+  })
+  await click('转发到会话')
+  assert.match(document.body.textContent, /暂时无法连接/)
+  await click('重新连接')
+  await act(() => tick(8))
+  await click('交接')
+  assert.equal(document.querySelector('textarea').value, '答复内容')
+})
+test('an unconfirmed send can inspect mail then replay the exact request ID and draft', async t => {
+  let attempts = 0
+  const { posts } = await start(t, {
+    list,
+    history,
+    receipts: () => ({ items: [], total: 0, nextCursor: null }),
+    send: () => {
+      if (++attempts === 1) throw new TypeError('network response lost')
+      return { messageId: 'same-delivery-1234', duplicate: true }
+    },
+  })
+  await click('转发到会话')
+  await act(() => tick(8))
+  await click('交接')
+  await click('确认发送')
+  assert.match(document.body.textContent, /未能确认投递结果/)
+  assert.equal(document.querySelector('textarea').value, '答复内容')
+  await click('核对收发记录')
+  await click('‹ 返回未确认的投递')
+  assert.equal(document.querySelector('textarea').value, '答复内容')
+  await click('确认发送')
+  const sent = posts.filter(p => p.op === 'send')
+  assert.equal(sent.length, 2)
+  assert.deepEqual(sent[0], sent[1])
+  assert.match(document.body.textContent, /已投递/)
+})

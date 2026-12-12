@@ -315,8 +315,9 @@ export function Handoff({ ctx, target, close, status, lock }) {
           focusId={receipt?.messageId}
           back={() => {
             setMail(false)
-            select(null)
+            if (!request.current) select(null)
           }}
+          draftPending={!!request.current && !!row}
           reply={item => {
             setMail(false)
             select(item.peer, item.id)
@@ -363,6 +364,11 @@ export function Handoff({ ctx, target, close, status, lock }) {
       {error && (
         <p role="alert" className="scp-error">
           {error}
+          {request.current && (
+            <button type="button" disabled={blocked} onClick={() => setMail(true)}>
+              核对收发记录
+            </button>
+          )}
         </p>
       )}
       {receipt ? (

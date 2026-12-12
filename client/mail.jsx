@@ -21,7 +21,7 @@ const labels = {
 const waiting = new Set(['queued', 'delivered', 'processing', 'attention'])
 const prompts = { approval: '等待审批', question: '等你回答', other: '等待操作' }
 
-export function Mail({ sessionId, ctx, close, reply, quote, back, focusId }) {
+export function Mail({ sessionId, ctx, close, reply, quote, back, focusId, draftPending }) {
   const [cursor, setCursor] = useState(0)
   const [revision, update] = useState(0)
   const [data, setData] = useState()
@@ -58,7 +58,7 @@ export function Mail({ sessionId, ctx, close, reply, quote, back, focusId }) {
   return (
     <section>
       <div className="scp-foot">
-        <button onClick={back}>‹ 会话列表</button>
+        <button onClick={back}>{draftPending ? '‹ 返回未确认的投递' : '‹ 会话列表'}</button>
         <span style={{ flex: 1 }} />
         <button onClick={() => update(revision + 1)}>刷新</button>
         <button disabled={!cursor} onClick={() => setCursor(cursor - 8)}>
@@ -103,7 +103,7 @@ export function Mail({ sessionId, ctx, close, reply, quote, back, focusId }) {
                 {item.truncated ? (
                   <small>请在收件会话查看完整回答。</small>
                 ) : (
-                  <button onClick={() => quote(item.answer)}>引用到当前草稿</button>
+                  !draftPending && <button onClick={() => quote(item.answer)}>引用到当前草稿</button>
                 )}
               </details>
             )}
@@ -115,7 +115,7 @@ export function Mail({ sessionId, ctx, close, reply, quote, back, focusId }) {
                   : ''}
                 {item.replyTo ? ' · 回复 #' + shortId(item.replyTo) : ''}
               </span>
-              {item.peer && !item.peer.archived && (
+              {!draftPending && item.peer && !item.peer.archived && (
                 <>
                   <button onClick={() => open(item.peer)}>打开</button>
                   {item.incoming && <button onClick={() => reply(item)}>回复来信</button>}
