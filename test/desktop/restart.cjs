@@ -33,4 +33,8 @@ module.exports=async({ctx,post,requests,fixture})=>{
   assert.equal(requests.length,1)
   assert.ok(!ctx.agents.get(branch))
   console.log('PASS explicit send wakes only the selected cold recipient once')
+  const stopped=(await ctx.sessionController.resolveAgent(fixture.stopped)).agent
+  assert.equal(stopped.model.current().model,'demo')
+  assert.equal(requests.length,1)
+  console.log('PASS recovered one-turn choice before the resumed agent could start new work')
 }
