@@ -1,6 +1,16 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, realpathSync } from 'node:fs'
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+  rmSync,
+  realpathSync,
+  statSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
+import { createHash } from 'node:crypto'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
@@ -41,7 +51,49 @@ function prepareKit() {
     encoding: 'utf8',
   })
   assert.equal(extract.status, 0, extract.stderr)
-  return join(kit, plus + '-' + version + '.tgz')
+  const checksums = readFileSync(join(kit, 'SHA256SUMS'), 'utf8').trimEnd().split('\n')
+  const inventory = checksums.map(line => {
+    const [, expected, path] = /^([0-9a-f]{64})  (.+)$/.exec(line)
+    assert.equal(
+      createHash('sha256')
+        .update(readFileSync(join(kit, path)))
+        .digest('hex'),
+      expected,
+      path,
+    )
+    assert.equal(Boolean(statSync(join(kit, path)).mode & 0o111), path.endsWith('.command'), path)
+    return path
+  })
+  const files = readdirSync(kit, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile())
+    .map(entry => join(entry.parentPath, entry.name).slice(kit.length + 1))
+  assert.deepEqual(files.sort(), [...inventory, 'SHA256SUMS'].sort())
+  for (const file of [...Object.values(commands), ...Object.values(english), 'README.md', 'README.en.md'])
+    assert.ok(inventory.includes(file), file)
+  const archive = join(kit, plus + '-' + version + '.tgz')
+  const listed = spawnSync('tar', ['-tzf', archive], { encoding: 'utf8' })
+  assert.equal(listed.status, 0, listed.stderr)
+  const entries = listed.stdout.trimEnd().split('\n')
+  for (const name of entries)
+    assert.match(
+      name,
+      /^package\/(lib\/[\w-]+\.js|(?:lib\/locales|locale)\/(?:zh|en)\.json|icon\.svg|dist\/client\.js|cordis\.patch\.yml|package\.json|README(?:\.en)?\.md|LICENSE)$/,
+    )
+  for (const path of [
+    'package.json',
+    'lib/index.js',
+    'dist/client.js',
+    'cordis.patch.yml',
+    'README.md',
+    'README.en.md',
+    'locale/zh.json',
+    'locale/en.json',
+    'lib/locales/zh.json',
+    'lib/locales/en.json',
+  ])
+    assert.ok(entries.includes('package/' + path), path)
+  console.log('PASS all ZIP entries, checksums, launcher modes and distribution-only tarball contents')
+  return archive
 }
 function fixture(variant, patch) {
   const root = join(dir, variant)

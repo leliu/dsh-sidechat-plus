@@ -3,7 +3,9 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import {
   copyFileSync,
-  cpSync,
+  chmodSync,
+  lstatSync,
+  utimesSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -11,7 +13,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -27,17 +29,21 @@ try {
   await import('./build.mjs')
   mkdirSync(dest, { recursive: true })
   mkdirSync(kit)
-  execFileSync('npm', ['pack', '--silent', '--pack-destination', kit, '--cache', join(scratch, 'cache')], {
-    cwd: root,
-  })
-  cpSync(join(root, 'setup'), join(kit, 'setup'), { recursive: true })
+  execFileSync(
+    'npm',
+    ['pack', '--silent', '--ignore-scripts', '--pack-destination', kit, '--cache', join(scratch, 'cache')],
+    {
+      cwd: root,
+    },
+  )
   writeFileSync(join(kit, 'package.json'), JSON.stringify({ name, version, private: true }) + '\n')
-  for (const p of ['README.md', 'README.en.md', 'LICENSE'])
-    if (existsSync(join(root, p))) copyFileSync(join(root, p), join(kit, p))
-  mkdirSync(join(kit, 'English'))
-  const checked = [
-    tgz,
-    'package.json',
+  // Copy only the files used by the launcher. Local logs, settings, and
+  // editor leftovers from the setup folder must never enter a public ZIP.
+  const checked = [tgz, 'package.json']
+  const sources = [
+    'README.md',
+    'README.en.md',
+    ...(existsSync(join(root, 'LICENSE')) ? ['LICENSE'] : []),
     'setup/plan.cjs',
     'setup/host.cjs',
     'setup/desktop.cjs',
@@ -45,6 +51,15 @@ try {
     'setup/locales/en.json',
     'setup/locales/zh.json',
   ]
+  for (const relative of sources) {
+    const src = join(root, relative)
+    const target = join(kit, relative)
+    if (!lstatSync(src).isFile()) throw Error('Not a release file: ' + relative)
+    mkdirSync(dirname(target), { recursive: true })
+    copyFileSync(src, target)
+    checked.push(relative)
+  }
+  mkdirSync(join(kit, 'English'))
   for (const [action, zh, en] of [
     ['check', '1-检查组件', '1-Check'],
     ['install', '2-安装', '2-Install'],
@@ -80,7 +95,19 @@ try {
       checked.push(label + '.command')
     }
   writeFileSync(join(kit, 'SHA256SUMS'), checked.map(p => shasum(join(kit, p)) + '  ' + p + '\n').join(''))
-  execFileSync('zip', ['-Xqr', zip, folder], { cwd: scratch })
+  // Stable order, modes, timestamps and no host-specific ZIP attributes.
+  // SHA256SUMS covers every entry apart from the checksum file itself.
+  const files = [...checked, 'SHA256SUMS'].sort()
+  const epoch = 315532800 // 1980-01-01 UTC, the first representable ZIP date
+  for (const name of files) {
+    const file = join(kit, name)
+    chmodSync(file, name.endsWith('.command') ? 0o755 : 0o644)
+    utimesSync(file, epoch, epoch)
+  }
+  execFileSync('zip', ['-Xq', zip, ...files.map(name => join(folder, name))], {
+    cwd: scratch,
+    env: { ...process.env, TZ: 'UTC' },
+  })
   execFileSync('unzip', ['-tqq', zip], { cwd: scratch })
   copyFileSync(join(kit, tgz), join(dest, tgz))
   copyFileSync(join(scratch, zip), join(dest, zip))
