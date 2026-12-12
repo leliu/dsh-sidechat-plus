@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { api } from './api.js'
+import { installSource } from './source.jsx'
 import { CloseDialog,ClosePreference } from './close-dialog.jsx'
 import { protectTabs } from './close.js'
 import { useReadVisible,useStatuses } from './status.js'
@@ -68,6 +69,7 @@ export function apply(ctx) {
   installForwarding(ctx,show)
   installCommands(ctx,show)
   installQueueDock(ctx)
+  installSource(ctx,show)
   function OpenButton({sessionId,useSessions,useWorkspaces}) {
     const ref=useRef(null)
     const status=useStatuses(ctx)

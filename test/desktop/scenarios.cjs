@@ -67,6 +67,17 @@ module.exports = async ({ctx,post,a,say,requests,create,root,llm}) => {
   for(const item of items)busy.followup(item)
   const moving={sessionId:busy.id,itemId:items[1].id,expected:'middle'}
   await post('move',{...moving,expected:'changed'},409)
+  const runningCut=await post('cut',{sessionId:busy.id})
+  assert.equal(runningCut.running,true)
+  await post('cut',{sessionId:busy.id,atSeq:runningCut.seq},409)
+  const manual=(await ctx.sessionController.fork({sessionId:busy.id,atSeq:runningCut.seq})).sessionId
+  const forked=ctx.agents.get(manual)
+  assert.deepEqual(forked.inbox.nextTurn,[])
+  const origin=await post('source',{sessionId:manual})
+  assert.equal(origin.cut,runningCut.seq)
+  assert.equal(origin.parent,busy.id)
+  assert.equal((await forked.session.readEvents()).findLast(e=>e.type==='turn/end').data.reason.kind,'forked')
+  console.log('PASS implicit running fork is closed by the host, inherited queue detached, explicit unfinished cut rejected')
   const moved=await post('move',moving)
   const child=ctx.agents.get(moved.id)
   await post('move',moving,409)
