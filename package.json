@@ -27,6 +27,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "pretest": "npm run build",
     "test": "node --test test/*.test.js",
     "test:desktop": "npm run build && node scripts/test-desktop.mjs",
     "prepack": "npm run build"
@@ -51,6 +52,9 @@
     }
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "jsdom": "29.1.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }
