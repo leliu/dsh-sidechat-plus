@@ -34,4 +34,13 @@ module.exports = async ({ctx,post,a,say,requests}) => {
   const answer = await tool.execute({relation:'parent'}, {agent,signal:AbortSignal.timeout(2000)})
   assert.equal(answer.items[0].id,b)
   console.log('PASS correct parent after twice forking the same inherited cut')
+  const info = await post('history',{sessionId:c,targetId:side.id,metadataOnly:true})
+  assert.equal(info.items,undefined)
+  const page = await post('history',{sessionId:c,targetId:side.id,limit:2})
+  assert.equal(page.items.at(-1).text,'Echo SECOND-518')
+  const before = await post('history',{sessionId:c,targetId:side.id,limit:2,before:page.before})
+  assert.equal(before.items[0].text,'AFTER-533')
+  const earlier = await agent.ctx.tools.get('sidechat_history',agent).execute({targetId:b},{agent,signal:AbortSignal.timeout(2000)})
+  assert.equal(earlier.items.at(-1).text,'Echo START-203')
+  console.log('PASS read-only metadata, inherited boundaries and history pagination')
 }
