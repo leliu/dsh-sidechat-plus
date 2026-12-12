@@ -128,6 +128,7 @@ module.exports = async ({ ctx, post, a, say, requests, create, root, llm, holdNe
   assert.deepEqual(await owned(busy), ['SLOW-QUEUE', 'first', 'third'])
   assert.deepEqual(await owned(child), ['middle'])
   console.log('PASS move one of three queued inputs while the main task runs, preserving order')
+  await require('./compaction.cjs')({ ctx, create, say, post })
   await require('./attention.cjs')({ ctx, create, a, say, post })
   await require('./independent.cjs')({ ctx, create, say, post, requests, holdNext })
   const fixture = await require('./lifecycle.cjs')({ ctx, create, say, post, envelope })

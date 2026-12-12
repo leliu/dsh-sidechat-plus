@@ -13,3 +13,29 @@ test('implicit in-progress fork closes at the last recorded event, explicit cuts
   assert.throws(() => boundary(sample, 3), /已经结束/)
   assert.throws(() => boundary([]), /开始/)
 })
+
+test('the latest settled cut includes completed compactions but never partial summaries or queued input', () => {
+  const events = sample.slice(0, 2)
+  const add = (type, data) => events.push({ seq: events.length, type, data })
+  add('model/selection', { model: 'restored' })
+  add('command/run', { commandId: 'c1' })
+  add('compaction/start')
+  add('compaction/summary')
+  events.push({
+    seq: events.length,
+    type: 'user/message',
+    surfaceOp: { op: 'replace', startSeq: 0, endSeq: 1 },
+  })
+  assert.equal(boundary(events).seq, 2)
+  add('compaction/end')
+  assert.equal(boundary(events).seq, 2)
+  add('command/done', { commandId: 'c1' })
+  assert.equal(boundary(events).seq, 8)
+  assert.equal(boundary(events, 1).seq, 1)
+  add('compaction/start')
+  assert.equal(boundary(events).seq, 8)
+  add('compaction/end')
+  add('agent/inbox/spliced')
+  add('session/title')
+  assert.equal(boundary(events).seq, 10)
+})
