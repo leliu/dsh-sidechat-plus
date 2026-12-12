@@ -6,7 +6,7 @@ import { protectTabs } from './close.js'
 import { useReadVisible,useStatuses } from './status.js'
 import { installQueueDock } from './queue.jsx'
 import { installCommands } from './commands.js'
-import { Fork } from './fork.jsx'
+import { Fork,installForkAction } from './fork.jsx'
 import { Handoff, installForwarding } from './handoff.jsx'
 import { LinkIcon } from './browser.jsx'
 import styles from './styles.css'
@@ -70,6 +70,7 @@ export function apply(ctx) {
   installCommands(ctx,show)
   installQueueDock(ctx)
   installSource(ctx,show)
+  installForkAction(ctx,show)
   function OpenButton({sessionId,useSessions,useWorkspaces}) {
     const ref=useRef(null)
     const status=useStatuses(ctx)
