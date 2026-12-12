@@ -52,6 +52,7 @@ module.exports = async ({ctx,post,a,say,requests,create,root,llm}) => {
   assert.equal(earlier.items.at(-1).text,'Echo START-203')
   console.log('PASS read-only metadata, inherited boundaries and history pagination')
   const {envelope,independent}=await require('./delivery.cjs')({ctx,post,a,side,b,c,create,root})
+  await require('./busy.cjs')({ctx,post,a,side,create,say,envelope})
   const models=await post('models',{targetId:independent.id})
   assert.equal(models.models.length,2)
   const selection={provider:models.provider,model:'extended',reasoningEffort:'high'}

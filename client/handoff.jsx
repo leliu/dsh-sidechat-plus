@@ -113,7 +113,7 @@ export function Handoff({ctx,target,close,status,lock}) {
     lock.current=true
     setPending(true)
     setError('')
-    const args={sessionId,targetId:row.id,text,expected:{title:row.title,cwd:row.cwd},confirmFolder:confirmed,replyTo,selection}
+    const args={sessionId,targetId:row.id,text,expected:{title:row.title,cwd:row.cwd,host:row.host,hostCwd:row.hostCwd},confirmFolder:confirmed,replyTo,selection}
     const previous=request.current
     const draft=JSON.stringify(args)
     try {
@@ -141,7 +141,7 @@ export function Handoff({ctx,target,close,status,lock}) {
       {!row.archived && <button disabled={pending} onClick={()=>openConversation(ctx,row).then(close).catch(e=>setError(e.message))}>打开会话 ↗</button>}
     </div>
     <h3 className="scp-title">{caption(row)}</h3>
-    <div className="scp-muted scp-dir" title={row.id}>{row.cwd || '无工作目录'} · {shortId(row.id)}{row.archived?' · 已归档':row.running?' · 运行中':''}</div>
+    <div className="scp-muted scp-dir" title={row.id}>{row.host?row.host+' · '+row.hostCwd:row.cwd || '无工作目录'} · {shortId(row.id)}{row.archived?' · 已归档':row.running?' · 运行中':''}</div>
     {error && <p role="alert" className="scp-error">{error}</p>}
     {receipt ? <div className="scp-sample" role="status">
       已投递 · {shortId(receipt.messageId)}<span className="scp-muted">　收件方的处理状态请查看回执。</span>
