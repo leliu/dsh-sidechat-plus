@@ -44,6 +44,22 @@ test('market listing includes bilingual metadata, declared permissions and an im
   )
 })
 
+test('Desktop details open the matching packaged guide for each language', () => {
+  for (const [lang, guide, heading] of [
+    ['zh', 'README.md', '## 语言'],
+    ['en', 'README.en.md', '## Language'],
+  ]) {
+    assert.equal(sample[lang].meta.detail, guide)
+    assert.ok(sample.manifest.files.includes(guide))
+    assert.ok(read(guide).toString().includes(heading))
+    assert.ok(
+      read(guide)
+        .toString()
+        .includes('v' + sample.manifest.version),
+    )
+  }
+})
+
 test('index is generated from the exact committed files and a private preview requires an explicit flag', t => {
   const dir = mkdtempSync(join(tmpdir(), 'sidechat-index-test-'))
   t.after(() => rmSync(dir, { force: true, recursive: true }))

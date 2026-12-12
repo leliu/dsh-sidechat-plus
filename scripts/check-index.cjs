@@ -30,3 +30,33 @@ for (const url of [expected + '/index.json', 'git+' + expected + '.git']) {
   assert.equal(marketInstallTarget(pkg.name, entry.versions[0]).spec, 'git+' + expected + '.git#' + sha)
 }
 console.log('PASS Harness Desktop format 1, HTTP and Git index URLs, en/zh metadata and pinned install spec')
+
+// Exercise the host's own resolver. A translated card can otherwise open the
+// default README in every language, even when both guides are packaged.
+async function verifyDetails() {
+  const { languageChain, readPackageDocument, localFiles } = host('@deepseek-ai/dsh-plugin-detail')
+  const root = resolve(process.argv[4] || join(__dirname, '..'))
+  const files = localFiles(root, pkg.version)
+  for (const [language, path] of [
+    ['zh-CN', 'README.md'],
+    ['zh-Hans', 'README.md'],
+    ['en-US', 'README.en.md'],
+    ['fr', 'README.en.md'],
+  ]) {
+    const doc = await readPackageDocument(
+      files,
+      '',
+      languageChain(language),
+      1024 * 1024,
+      new AbortController().signal,
+    )
+    assert.equal(doc?.origin, 'locale')
+    assert.equal(doc.path, path)
+    assert.equal(doc.markdown, readFileSync(join(root, path), 'utf8'))
+  }
+  console.log('PASS Desktop plugin details use Chinese, English and English fallback guides')
+}
+verifyDetails().catch(error => {
+  console.error(error)
+  process.exitCode = 1
+})

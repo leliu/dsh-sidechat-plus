@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "SideChat Plus",
-    "description": "Trace branches, forward messages and track replies across conversations. Open /sideplus. Follows the Harness language setting (English or Chinese)."
+    "description": "Trace branches, forward messages and track replies across conversations. Open /sideplus. Follows the Harness language setting (English or Chinese).",
+    "detail": "README.en.md"
   }
 }
