@@ -46,5 +46,22 @@ module.exports = async ({ctx,post,a,side,b,c,create,root}) => {
   await other.whenIdle()
   await post('history',{sessionId:a.id,targetId:other.id},403)
   console.log('PASS seven distinct send routes, exact source and content, concurrent retries, stale selection and cross-folder checks')
+  const received=(await post('receipts',{sessionId:a.id})).items.find(item=>item.id===first)
+  assert.equal(received.phase,'completed',JSON.stringify(received))
+  assert.equal(received.message,'A-B-120')
+  assert.equal(received.answer,'Echo A-B-120')
+  assert.equal(received.replyId,undefined)
+  const reply=await envelope(side,a,'reply-331')
+  const back=await post('send',{...reply,replyTo:first})
+  await a.whenIdle()
+  const ack=(await post('receipts',{sessionId:a.id})).items.find(item=>item.id===first)
+  assert.equal(ack.replyId,back.messageId)
+  const targets=[{threadId:side.id,messageId:first}]
+  const done=await post('wait',{sessionId:a.id,targets,timeoutMs:500})
+  assert.equal(done.completed[0].phase,'completed')
+  targets[0].afterCursor=done.completed[0].cursor
+  assert.equal((await post('wait',{sessionId:a.id,targets,timeoutMs:10})).timedOut,true)
+  await post('wait',{sessionId:a.id,targets:[{threadId:fork.id,messageId:first}]},403)
+  console.log('PASS linked delivery, completion, explicit reply, wait and resume cursors')
   return {first,side2,independent,send,envelope}
 }
