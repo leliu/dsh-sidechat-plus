@@ -32,7 +32,7 @@ async function main() {
   if(!packaged && !restart) {
     const install = join(dir, 'node_modules', pkgName)
     fs.mkdirSync(install, { recursive: true })
-    for (const part of ['lib', 'dist', 'package.json', 'cordis.patch.yml']) {
+    for (const part of ['lib', 'dist', 'package.json', 'cordis.patch.yml', 'locale', 'icon.svg']) {
       fs.cpSync(join(source, part), join(install, part), { recursive: true })
     }
     const deps = { [pkgName]: require(join(install, 'package.json')).version }
