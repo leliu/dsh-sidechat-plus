@@ -56,3 +56,9 @@
 .scp-history article{padding-bottom:12px;border-bottom:1px solid var(--dsw-alias-border-l3,#8883)}
 .scp-history article .scp-foot{margin:4px 0}
 .scp-text{overflow:auto;max-height:155px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font-size:13px;line-height:1.65}
+.scp-mail{max-height:52vh;overflow-y:auto;overscroll-behavior:contain}
+.scp-mail article{padding:12px;border:1px solid var(--dsw-alias-border-l3,#8883);border-radius:13px;margin-bottom:10px}
+.scp-mail article.scp-selected{border-color:var(--dsw-alias-brand-primary,#416fec)}
+.scp-mail .scp-foot,.scp-mail article details,.scp-mail .scp-text{margin-top:8px}
+.scp-mail .scp-foot span{font-size:12px}
+.scp-mail .scp-text{max-height:98px}

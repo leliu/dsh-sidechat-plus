@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
 import { api } from './api.js'
+import { Mail } from './mail.jsx'
 import { Browser,caption,shortId } from './browser.jsx'
 import { openConversation } from './navigation.js'
 
@@ -89,6 +90,8 @@ function History({sessionId,row,quote,forward}) {
 }
 
 export function Handoff({ctx,target,close,status,lock}) {
+  const [mail,setMail]=useState(false)
+  const [replyTo,setReplyTo]=useState()
   const [row,choose]=useState(null)
   const [text,setText]=useState(target.text??'')
   const [confirmed,confirm]=useState(false)
@@ -97,7 +100,7 @@ export function Handoff({ctx,target,close,status,lock}) {
   const [error,setError]=useState('')
   const request=useRef(null)
   const sessionId=target.sessionId
-  const select=value=>{choose(value);confirm(false);setError('');setReceipt(null)}
+  const select=(value,ref)=>{choose(value);setReplyTo(ref);confirm(false);setError('');setReceipt(null)}
   const quote=value=>{
     const binding=ctx.sessions.binding(sessionId)
     if(binding && ctx.conversation.input.for(binding.ctx).insertQuote(value)) close()
@@ -108,11 +111,11 @@ export function Handoff({ctx,target,close,status,lock}) {
     lock.current=true
     setPending(true)
     setError('')
-    const args={sessionId,targetId:row.id,text,expected:{title:row.title,cwd:row.cwd},confirmFolder:confirmed}
+    const args={sessionId,targetId:row.id,text,expected:{title:row.title,cwd:row.cwd},confirmFolder:confirmed,replyTo}
     const previous=request.current
     const draft=JSON.stringify(args)
-    if(previous?.draft!==draft)request.current={draft,requestId:crypto.randomUUID()}
     try {
+      if(previous?.draft!==draft)request.current={draft,requestId:crypto.randomUUID()}
       const result=await api('send',{...args,requestId:request.current.requestId})
       setReceipt(result)
       request.current=null
@@ -120,9 +123,14 @@ export function Handoff({ctx,target,close,status,lock}) {
     } catch(e){setError(e.message)}
     finally{setPending(false);lock.current=false}
   }
+  if(mail) return <>
+    {error && <p className="scp-error" role="alert">{error}</p>}
+    <Mail ctx={ctx} sessionId={sessionId} close={close} quote={quote} focusId={receipt?.messageId}
+      back={()=>{setMail(false);select(null)}} reply={item=>{setMail(false);select(item.peer,item.id)}}/>
+  </>
   if(!row) return <>
     {text && <div className="scp-sample">选择收件会话，确认后再发送<div className="scp-text">{text}</div></div>}
-    <Browser target={target} ctx={ctx} close={close} choose={select}/>
+    <Browser target={target} ctx={ctx} close={close} choose={select} mail={()=>setMail(true)}/>
   </>
   return <>
     <div className="scp-foot"><button disabled={pending} onClick={()=>select(null)}>‹ 返回列表</button>
@@ -134,8 +142,10 @@ export function Handoff({ctx,target,close,status,lock}) {
     {error && <p role="alert" className="scp-error">{error}</p>}
     {receipt ? <div className="scp-sample" role="status">
       已投递 · {shortId(receipt.messageId)}<span className="scp-muted">　收件方的处理状态请查看回执。</span>
-      <button onClick={()=>setReceipt(null)}>再发一条</button>
+      <button onClick={()=>setMail(true)}>查看回执</button>
+      <button onClick={()=>{setReceipt(null);setReplyTo(undefined)}}>再发一条</button>
     </div> : !row.archived && status.send && <>
+      {replyTo && <p className="scp-muted">回复来信 #{shortId(replyTo)}</p>}
       <textarea className="scp-input scp-write" aria-label="发送内容" placeholder="发送给这个会话，或从历史记录引用到当前草稿…"
         value={text} onChange={e=>setText(e.target.value)} disabled={pending} rows={4}/>
       {row.otherFolder && <label className="scp-confirm"><input type="checkbox" disabled={pending} checked={confirmed} onChange={e=>confirm(e.target.checked)}/> 确认发往上面显示的其他目录</label>}

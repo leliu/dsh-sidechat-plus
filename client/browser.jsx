@@ -14,7 +14,7 @@ const tabs = [['all','本目录'],['related','关联会话'],['allFolders','所�
 export const caption = row => row.title || (row.blank ? '新对话' : '未命名会话')
 export const shortId = id => id?.slice(-8)
 
-export function Browser({target,ctx,close,choose}) {
+export function Browser({target,ctx,close,choose,mail}) {
   const [filter,setFilter] = useState('all')
   const [query,setQuery] = useState('')
   const [cursor,setCursor] = useState(0)
@@ -41,7 +41,8 @@ export function Browser({target,ctx,close,choose}) {
     {data && <div className="scp-current"><span>当前</span><strong>{caption(data.current)}</strong>
       {data.current.cut!=null && <span>从事件 {data.current.cut} 分支</span>}</div>}
     <div className="scp-tabs">{tabs.map(([key,label])=><button key={key}
-      aria-pressed={filter===key} onClick={()=>{setCursor(0);setFilter(key)}}>{label}</button>)}</div>
+      aria-pressed={filter===key} onClick={()=>{setCursor(0);setFilter(key)}}>{label}</button>)}
+      {mail && <button style={{marginLeft:'auto'}} onClick={mail}>收发记录</button>}</div>
     <input className="scp-input" type="search" value={query} aria-label="查找会话"
       placeholder="按标题、会话编号或目录查找" onChange={event=>{setQuery(event.target.value);setCursor(0)}}/>
     {error && <p className="scp-error" role="alert">{error}<button onClick={()=>refresh(revision+1)}>重试</button></p>}
