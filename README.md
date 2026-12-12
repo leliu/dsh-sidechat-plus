@@ -112,10 +112,13 @@ npm run bundle
 ```sh
 npm run test:desktop
 npm run test:setup
+npm run test:locale
 ```
 
 第一条在隔离目录中启动安装版宿主，使用本地回声模型和回环接口。默认读已安装的官方 SideChat，也可用 `DSH_SIDECHAT_DIR` 指向同版本已解压的官方包。可选的 `DSH_TEST_WORKTREE_POOL` 用于在指定目录创建真实工作树，该测试会保留工作树。
 
 第二条在临时配置验证分发包和官方插件管理器，覆盖取消、首次安装、重装、更新、卸载和已有官方组件。默认从 npm 获取官方 SideChat。可指定 `DSH_SIDECHAT_TGZ` 使用匹配的本地官方包，或用 `DSH_SETUP_ZIP` 指定本仓库已构建的可信 ZIP。
+
+第三条在独立进程加载已安装 Desktop 自带的语言模块，使用模拟会话和界面容器检查面板切换语言、保留草稿和清理订阅，不会修改个人偏好。
 
 最后请在真实 Desktop 窗口检查两种语言下的面板和快捷键。宿主升级时尤其要检查普通分支来源、关闭确认以及单轮模型恢复，当前版本在 `sessionController.fork` 和 `sidebarRight.closeIn` 上安装了可撤销的兼容处理。

@@ -41,7 +41,8 @@
     "profile": "node setup/desktop.cjs",
     "bundle": "node scripts/bundle.mjs",
     "market:index": "node scripts/market-index.mjs",
-    "market:check": "node scripts/check-index.cjs"
+    "market:check": "node scripts/check-index.cjs",
+    "test:locale": "npm run build && node scripts/test-locale.cjs"
   },
   "dsh": {
     "bundle": {

@@ -110,10 +110,13 @@ The ZIP, tarball and `SHA256SUMS` are written to `release/`. From there, run `sh
 ```sh
 npm run test:desktop
 npm run test:setup
+npm run test:locale
 ```
 
 The first command uses the installed runtime with isolated profiles, a local echo model and loopback requests. It uses installed SideChat or a matching extracted package at `DSH_SIDECHAT_DIR`. Setting `DSH_TEST_WORKTREE_POOL` opts into persistent test worktrees there.
 
 The second command exercises the plugin manager in temporary profiles, including cancellation, first install, reinstall, upgrade, removal and preinstalled components. It fetches official SideChat from npm unless `DSH_SIDECHAT_TGZ` points to a matching local tarball. Set `DSH_SETUP_ZIP` to test a trusted existing ZIP.
+
+The third command runs the component tests with the installed Desktop locale service and simulated sessions. It checks switching, draft retention and cleanup in a separate process without changing personal preferences.
 
 Also check both languages in the actual Desktop window. Recheck branch navigation, close prompts and model restoration when updating Harness. This release uses reversible compatibility wrappers around `sessionController.fork` and `sidebarRight.closeIn`.

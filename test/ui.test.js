@@ -27,6 +27,7 @@ window.HTMLDialogElement.prototype.close = function () {
 }
 const { createRoot } = await import('react-dom/client')
 const require = createRequire(import.meta.url)
+const DesktopLocale = process.versions.electron ? require('./desktop/locale.cjs')(window) : undefined
 let plugin
 window.__ModuleLoader__ = {
   load({ factory, id }) {
@@ -96,7 +97,7 @@ async function start(t, handlers = {}) {
         return () => watchers.delete(listener)
       },
       getSnapshot: () => snapshot,
-      set(active) {
+      setLocale(active) {
         snapshot = { active }
         for (const listener of watchers) listener()
       },
@@ -142,13 +143,15 @@ async function start(t, handlers = {}) {
     get: name =>
       name === 'uiSession.sessionStatus' ? mockStore(new Map([['s', { completionUnread: true }]])) : {},
   }
+  if (DesktopLocale)
+    ctx.locale = new DesktopLocale({ emit() {} }, undefined, { languages: ['zh-CN'], preference: null })
   const defaults = {
     status: () => ({ side: true, send: true, query: true, fork: true }),
     source: () => ({ parent: 'a', cut: 13 }),
   }
   globalThis.fetch = async (url, options) => {
     assert.equal(url, '/api/sidechat-plus')
-    assert.equal(options.headers['x-sidechat-plus-language'], snapshot.active)
+    assert.equal(options.headers['x-sidechat-plus-language'], ctx.locale.getSnapshot().active)
     const req = JSON.parse(options.body)
     posts.push(req)
     const handler = handlers[req.op] ?? defaults[req.op]
@@ -164,6 +167,7 @@ async function start(t, handlers = {}) {
   t.after(async () => {
     await act(() => root.unmount())
     cleanups.reverse().forEach(fn => fn())
+    if (DesktopLocale) assert.equal(ctx.locale.bind('sidechat-plus')('panel.title'), 'panel.title')
     assert.equal(document.querySelectorAll('style').length, 0)
     assert.equal(slots.size + commands.size + shortcuts.size + dictionaries.size + watchers.size, 0)
   })
@@ -368,7 +372,7 @@ test('Harness locale changes update shortcuts, commands and a mounted confirmati
   await act(() => ctx.sidebarRight.closeIn('a', tab.id))
   const dialog = document.querySelector('dialog')
   assert.match(dialog.textContent, /关闭“侧聊”/)
-  await act(() => ctx.locale.set('en'))
+  await act(() => ctx.locale.setLocale('en'))
   assert.equal(commands.get('sideplus').label(), 'SideChat Plus')
   assert.equal(commands.get('fork').label(), 'Branch conversation')
   assert.match(shortcuts.get('sidechat-plus.toggle-input').label(), /Switch between/)
@@ -378,7 +382,7 @@ test('Harness locale changes update shortcuts, commands and a mounted confirmati
   find('Conversations and handoff · 1 unread side conversation')
   await click('Cancel')
   assert.deepEqual(closed, [])
-  await act(() => ctx.locale.set('zh'))
+  await act(() => ctx.locale.setLocale('zh'))
   find('会话关系与交接 · 1 个侧聊未读')
 })
 
@@ -392,7 +396,7 @@ test('English session list and worktree controls retain the selected event and c
     }),
     locate: () => ({ directory: '/worktree' }),
   })
-  await act(() => ctx.locale.set('en'))
+  await act(() => ctx.locale.setLocale('en'))
   find('Back to source')
   await click('Conversations and handoff · 1 unread side conversation')
   await act(() => tick(8))
@@ -406,7 +410,7 @@ test('English session list and worktree controls retain the selected event and c
   assert.match(document.body.textContent, /From commit 0123456789/)
   const copy = document.querySelector('.scp-project input')
   await act(() => copy.click())
-  await act(() => ctx.locale.set('zh'))
+  await act(() => ctx.locale.setLocale('zh'))
   assert.equal(copy.checked, true)
   await click('在新工作树分支')
   assert.equal(forks.length, 1)
@@ -438,7 +442,7 @@ test('English handoff and receipts keep quoted Chinese text and only send once o
       total: 1,
     }),
   })
-  await act(() => ctx.locale.set('en'))
+  await act(() => ctx.locale.setLocale('en'))
   await click('Forward to a session')
   await act(() => tick(10))
   await click('Handoff')
@@ -446,11 +450,11 @@ test('English handoff and receipts keep quoted Chinese text and only send once o
   assert.equal(input.getAttribute('aria-label'), 'Message')
   assert.equal(input.value, '答复内容')
   await click('Select message 1')
-  await act(() => ctx.locale.set('zh'))
+  await act(() => ctx.locale.setLocale('zh'))
   assert.equal(document.querySelector('textarea'), input)
   assert.equal(input.value, '答复内容')
   assert.equal(find('选择消息 1').checked, true)
-  await act(() => ctx.locale.set('en'))
+  await act(() => ctx.locale.setLocale('en'))
   await click('Forward selection')
   await act(() => tick(10))
   await click('Handoff')
@@ -467,7 +471,29 @@ test('English handoff and receipts keep quoted Chinese text and only send once o
   assert.match(document.body.textContent, /Turn completed/)
   assert.match(document.body.textContent, /Reply received #r1/)
   assert.match(document.body.textContent, /回答/)
-  await act(() => ctx.locale.set('zh'))
+  await act(() => ctx.locale.setLocale('zh'))
   assert.match(document.body.textContent, /已收到回信 #r1/)
   assert.equal(posts.filter(r => r.op === 'send').length, 1)
+})
+
+test('switch between languages while offline and retain the forward preview on reconnect', async t => {
+  let offline = true
+  const { ctx, posts } = await start(t, {
+    list,
+    history,
+    status: () => {
+      if (offline) throw Error('offline')
+      return { side: true, send: true, query: true, fork: true }
+    },
+  })
+  await act(() => ctx.locale.setLocale('en'))
+  await click('Forward to a session')
+  assert.match(document.body.textContent, /Couldn’t connect to SideChat Plus/)
+  offline = false
+  await act(() => ctx.locale.setLocale('zh'))
+  await click('重新连接')
+  await act(() => tick(8))
+  await click('交接')
+  assert.equal(document.querySelector('textarea').value, '答复内容')
+  assert.ok(!posts.some(x => x.op === 'send'))
 })
