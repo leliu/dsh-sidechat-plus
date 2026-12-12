@@ -32,6 +32,7 @@
     "test:desktop": "npm run build && node scripts/test-desktop.mjs",
     "test:setup": "node scripts/test-setup.mjs",
     "profile": "node setup/desktop.cjs",
+    "bundle": "node scripts/bundle.mjs",
     "prepack": "npm run build"
   },
   "dsh": {
