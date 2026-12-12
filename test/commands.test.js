@@ -1,13 +1,13 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {parseSide,routeSide,focusChoice} from '../client/commands.js'
+import {parseSide,routeSide,focusChoice,installCommands} from '../client/commands.js'
 import {sideAddress} from '../client/navigation.js'
 
 function local(){
   const sent=[],opened=[],draft=[],archived=[]
   const scope={bail(_,name,{guard}){draft.push([name,guard.token]);return true}}
   const byId={a:{origin:'main'},b:{origin:'side',parentId:'a'}}
-  const ctx={get:()=>true,
+  const ctx={get:name=>ctx.remote[name.split('.')[1]],
     sessions:{scope:()=>scope,list:{getSnapshot:()=>({byId})},binding:()=>({ctx:scope})},
     sidebarRight:{mounted:{getSnapshot:()=>'a'},openResourceIn:(...args)=>opened.push(args)},
     remote:{
@@ -52,4 +52,21 @@ test('switch main and active dock without changing unrelated panes',()=>{
   assert.deepEqual(focusChoice(dock,null),{id:'b',tab:'tab-b'})
   assert.deepEqual(focusChoice(dock,{tabId:'tab-b'}),{id:'a'})
   assert.equal(focusChoice(dock,{tabId:'tab-b'},true).id,'b')
+})
+test('shortcut conflict degrades to an unbound action without unloading the UI',()=>{
+  const shortcuts=[],sources=[]
+  const ctx={effect:fn=>fn(),logger:{warn(){}},
+    shortcuts:{catalog:{getSnapshot:()=>[]},register(command){
+      assert.equal(command.defaults['web:macos'],undefined)
+      if(command.defaults['desktop:macos'])throw Error('conflict')
+      shortcuts.push(command)
+      return ()=>{}
+    }},
+    inputTriggers:{registerSource:source=>sources.push(source)},
+    commandUi:{register(){}},
+  }
+  installCommands(ctx,()=>{})
+  assert.equal(sources.length,1)
+  assert.equal(shortcuts.length,2)
+  assert.deepEqual(shortcuts[0].defaults,{})
 })

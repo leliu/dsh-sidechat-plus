@@ -12,7 +12,8 @@ function input(ctx,id) {
 export async function routeSide(ctx,sessionId,line,signal,{attachments=0}={}) {
   const question=parseSide(line)
   if(question===undefined) return
-  if(!ctx.get('remote.sidechat')) throw new Error('请先启用官方侧边对话。原文已保留。')
+  const side=ctx.get('remote.sidechat')
+  if(!side) throw new Error('请先启用官方侧边对话。原文已保留。')
   // The native /side action runs first. Only consume a question it declined.
   if(!question) return
   if(attachments) throw new Error('带附件时请先单独打开侧聊，在侧聊输入框发送。附件和草稿已保留。')
@@ -21,11 +22,11 @@ export async function routeSide(ctx,sessionId,line,signal,{attachments=0}={}) {
   if(!main || !source || source.origin==='side' || source.origin==='subagent')
     throw new Error('请从普通会话发起侧聊。')
   signal.throwIfAborted()
-  const result=await ctx.remote.sidechat.fork({sessionId,titlePrefix:'侧边对话'})
+  const result=await side.fork({sessionId,titlePrefix:'侧边对话'})
   const id=result.ok ? result.value.sessionId :
     result.error.code==='session/workspace-attach-failed' ? result.error.details.sessionId : undefined
   if(!id) throw new Error(result.error.code==='session/fork-unavailable'?'请先开始一次主对话。':'无法新建侧聊，问题仍在原输入框。')
-  const cleanup=async()=>{try{await ctx.remote.sidechat.archiveUnused({sessionId:id})}catch{/* leave a recoverable session */}}
+  const cleanup=async()=>{try{await side.archiveUnused({sessionId:id})}catch{/* leave a recoverable session */}}
   try {
     await ready(ctx.sessions.list,s=>s.byId[id]?.origin==='side' && s.byId[id]?.parentId===sessionId)
     signal.throwIfAborted()
@@ -36,7 +37,7 @@ export async function routeSide(ctx,sessionId,line,signal,{attachments=0}={}) {
       throw new Error('原问题已变化，未发送。')
   } catch(e) { await cleanup(); throw e }
   try {
-    const answer=await ctx.remote.session.prompt({
+    const answer=await ctx.get('remote.session').prompt({
       requestId:crypto.randomUUID(),sessionId:id,mode:'queue',
       content:[{type:'text',text:question}],clientTimeZone:Intl.DateTimeFormat().resolvedOptions().timeZone,
     })
@@ -63,12 +64,12 @@ export function focusChoice(sidebar,target,force=false) {
 
 function installShortcut(ctx,force) {
   const binding={code:'Slash',modifiers:['control']}
-  ctx.effect(()=>ctx.shortcuts.register({
+  const command={
     id:force?'sidechat-plus.focus-side':'sidechat-plus.toggle-input',
     label:()=>force?'聚焦侧边对话输入框':'切换主聊与侧聊输入框',
     aliases:force?['focus side chat']:['switch conversation','主侧切换'],
     regions:['page','editable'],modals:[],
-    defaults:force?{}:{'desktop:macos':binding,'web:macos':binding},
+    defaults:force?{}:{'desktop:macos':binding},
     resolve:({target,modal})=>{
       if(modal || target?.closest('dialog[open]')) return {status:'pass'}
       const next=focusChoice(ctx.sidebarRight,target,force)
@@ -79,7 +80,17 @@ function installShortcut(ctx,force) {
         requestAnimationFrame(()=>input(ctx,next.id)?.focus())
       }}
     },
-  }),'sidechat-plus: input focus')
+  }
+  ctx.effect(()=>{
+    if(ctx.shortcuts.catalog.getSnapshot().some(entry=>entry.id===command.id))return ()=>{}
+    try{return ctx.shortcuts.register(command)}
+    catch(error){
+      // The host checks all platforms, including those it isn't running on.
+      // Preserve a user/third-party binding and offer a bindable command.
+      ctx.logger.warn('sidechat-plus: shortcut default unavailable',error?.message)
+      return ctx.shortcuts.register({...command,defaults:{}})
+    }
+  },'sidechat-plus: input focus')
 }
 
 export function installCommands(ctx,show) {
