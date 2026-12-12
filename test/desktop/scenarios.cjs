@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 
-module.exports = async ({ctx,post,a,say}) => {
+module.exports = async ({ctx,post,a,say,requests}) => {
   await say(a, 'START-203')
   const cut = (await a.session.readEvents()).at(-1).seq
   await say(a, 'AFTER-533')
@@ -9,6 +9,15 @@ module.exports = async ({ctx,post,a,say}) => {
   assert.equal(side.session.header.origin,'side')
   assert.equal(side.session.header.parentSession,a.id)
   await say(side,'SECOND-518')
+  const advertised = requests.at(-1).tools.map(tool=>tool.name)
+  for (const name of ['send_message','wait_agent','subagent','interrupt_agent','list_agents','list_subagent_models']) {
+    assert.equal(advertised.includes(name),false,'side model should not receive '+name)
+    assert.equal(side.ctx.tools.get(name,side),undefined,name)
+  }
+  assert.ok(a.ctx.tools.get('subagent',a))
+  assert.ok(advertised.includes('session_send_message'))
+  assert.ok(advertised.includes('sidechat_relations'))
+  console.log('PASS side model omits delegation, parent retains it')
   assert.equal((await post('status',{sessionId:side.id})).side,true)
   console.log('PASS official sidechat fork and independent reply')
   const fork = async id => (await ctx.sessionController.fork({sessionId:id,atSeq:cut})).sessionId
