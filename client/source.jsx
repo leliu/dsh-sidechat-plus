@@ -12,7 +12,7 @@ export function installSource(ctx, show) {
     useEffect(() => {
       if (!sessionId) return
       const ctrl = new AbortController()
-      api('source', { sessionId }, ctrl.signal)
+      api(ctx, 'source', { sessionId }, ctrl.signal)
         .then(info => {
           if (!ctrl.signal.aborted) setSource(info ? { ...info, sessionId } : null)
         })

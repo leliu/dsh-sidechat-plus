@@ -204,5 +204,9 @@
   "mail.sentReply": "Replied #{id}",
   "mail.receivedReply": "Reply received #{id}",
   "mail.inReply": "In reply to #{id}",
-  "mail.reply": "Reply"
+  "mail.reply": "Reply",
+  "api.send": "Delivery is unconfirmed. Check Messages. Retrying with the same text and recipient reuses the delivery ID.",
+  "api.move": "Move unconfirmed. Check the queue and session panel before retrying.",
+  "api.locate": "Folder change unconfirmed. Retrying will reuse the existing branch.",
+  "api.connect": "Couldn’t connect to SideChat Plus. Check the connection and try again."
 }

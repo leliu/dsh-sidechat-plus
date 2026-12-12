@@ -11,7 +11,7 @@ export function ModelChoice({ ctx, row, value, change, disabled }) {
     if (!load) return
     const abort = new AbortController()
     setError('')
-    api('models', { targetId: row.id }, abort.signal)
+    api(ctx, 'models', { targetId: row.id }, abort.signal)
       .then(result => {
         if (!abort.signal.aborted) setModels(result)
       })

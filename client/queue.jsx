@@ -16,7 +16,7 @@ export function installQueueDock(ctx) {
       const input = ctx.conversation.input.for(ctx.sessions.scope(sessionId))
       let moved = false
       try {
-        const { id } = await api('move', { sessionId, itemId: item.id, expected: text(item) })
+        const { id } = await api(ctx, 'move', { sessionId, itemId: item.id, expected: text(item) })
         moved = true
         await ready(ctx, ctx.sessions.list, s => !!s.byId[id])
         if (ctx.sidebarRight.mounted.getSnapshot() === sessionId)

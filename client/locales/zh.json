@@ -204,5 +204,9 @@
   "mail.sentReply": "已回信 #{id}",
   "mail.receivedReply": "已收到回信 #{id}",
   "mail.inReply": "回复 #{id}",
-  "mail.reply": "回复来信"
+  "mail.reply": "回复来信",
+  "api.send": "未能确认投递结果。请检查收发记录，保留原文和收件方重试会沿用相同编号。",
+  "api.move": "移交结果未确认。请先核对排队消息和会话面板，再决定是否重试。",
+  "api.locate": "目录切换结果未确认。重试将复用已创建的分支。",
+  "api.connect": "暂时无法连接会话增强服务，请检查连接后重试。"
 }

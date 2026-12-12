@@ -108,7 +108,7 @@ function History({ ctx, sessionId, row, quote, forward }) {
     const c = (ctrl.current = new AbortController())
     setError('')
     setData(null)
-    api('history', { sessionId, targetId: row.id, limit: 6, includeTools: tools, ...page }, c.signal)
+    api(ctx, 'history', { sessionId, targetId: row.id, limit: 6, includeTools: tools, ...page }, c.signal)
       .then(res => {
         if (!c.signal.aborted) setData(res)
       })
@@ -121,6 +121,7 @@ function History({ ctx, sessionId, row, quote, forward }) {
     setBusy(true)
     try {
       const next = await api(
+        ctx,
         'history',
         {
           sessionId,
@@ -301,7 +302,7 @@ export function Handoff({ ctx, target, close, status, lock }) {
     const draft = JSON.stringify(args)
     try {
       if (previous?.draft !== draft) request.current = { draft, requestId: crypto.randomUUID() }
-      const result = await api('send', { ...args, requestId: request.current.requestId })
+      const result = await api(ctx, 'send', { ...args, requestId: request.current.requestId })
       changeModel(undefined)
       setReceipt(result)
       request.current = null

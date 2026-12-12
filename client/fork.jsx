@@ -17,7 +17,7 @@ export function Fork({ ctx, target, close, lock }) {
     setError('')
     setInfo()
     setCopy(false)
-    api('cut', { sessionId, atSeq: target.seq }, abort.signal)
+    api(ctx, 'cut', { sessionId, atSeq: target.seq }, abort.signal)
       .then(res => {
         if (!abort.signal.aborted) setInfo(res)
       })
@@ -48,7 +48,7 @@ export function Fork({ ctx, target, close, lock }) {
       }
       if (info.cwd && !info.remote) {
         setBusy(isolated ? 'fork.worktreeBusy' : 'fork.folderBusy')
-        await api('locate', {
+        await api(ctx, 'locate', {
           sessionId,
           childId: created.current,
           cwd: info.cwd,

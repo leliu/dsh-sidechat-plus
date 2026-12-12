@@ -58,6 +58,7 @@ export function Browser({ target, ctx, close, choose, mail }) {
     const timer = setTimeout(
       () => {
         api(
+          ctx,
           'list',
           {
             sessionId: target.sessionId,

@@ -182,7 +182,7 @@ async function main() {
       .map(c => c.split(';')[0])
       .join('; ')
     assert.ok(cookie)
-    async function post(op, args = {}, expected = 200) {
+    async function post(op, args = {}, expected = 200, language) {
       const response = await fetch(new URL('/api/sidechat-plus', origin), {
         method: 'POST',
         headers: {
@@ -190,14 +190,20 @@ async function main() {
           origin: origin.origin,
           'content-type': 'application/json',
           'x-sidechat-plus': '1',
+          ...(language ? { 'x-sidechat-plus-language': language } : {}),
         },
         body: JSON.stringify({ op, ...args }),
         signal: AbortSignal.timeout(12000),
       })
       const text = await response.text()
       assert.equal(response.status, expected, op + ' ' + text.slice(0, 200))
+      if (language && expected >= 400) return JSON.parse(text).error
       return JSON.parse(text).value
     }
+    assert.deepEqual(await Promise.all([post('unknown', {}, 400, 'zh'), post('unknown', {}, 400, 'en')]), [
+      '未知操作',
+      'Unknown operation.',
+    ])
     const saved = join(root, 'fixture.json')
     if (restart) {
       const fixture = JSON.parse(fs.readFileSync(saved, 'utf8'))

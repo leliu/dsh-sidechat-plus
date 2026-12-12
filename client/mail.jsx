@@ -35,7 +35,7 @@ export function Mail({ sessionId, ctx, close, reply, quote, back, focusId, draft
     async function load() {
       if (ctrl.signal.aborted) return
       try {
-        const result = await api('receipts', { sessionId, cursor, limit: 8 }, ctrl.signal)
+        const result = await api(ctx, 'receipts', { sessionId, cursor, limit: 8 }, ctrl.signal)
         if (ctrl.signal.aborted) return
         setError('')
         setData(result)

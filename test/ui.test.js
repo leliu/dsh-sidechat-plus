@@ -148,6 +148,7 @@ async function start(t, handlers = {}) {
   }
   globalThis.fetch = async (url, options) => {
     assert.equal(url, '/api/sidechat-plus')
+    assert.equal(options.headers['x-sidechat-plus-language'], snapshot.active)
     const req = JSON.parse(options.body)
     posts.push(req)
     const handler = handlers[req.op] ?? defaults[req.op]

@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { dictionaries, translator } from '../client/i18n.js'
+import { messages, withLanguage, forTool, t } from '../lib/i18n.js'
+import { apiRoute, requireId } from '../lib/api.js'
 import { language } from '../lib/language.js'
 
 export function checkCatalog({ zh, en }) {
@@ -15,10 +17,65 @@ export function checkCatalog({ zh, en }) {
 
 test('supported UI locales have identical message keys and parameters', () => {
   checkCatalog(dictionaries)
+  checkCatalog(messages)
   assert.equal(language('zh-Hans'), 'zh')
   assert.equal(language('en-GB'), 'en')
   assert.equal(language('de'), 'en')
   const en = translator({ locale: { getSnapshot: () => ({ active: 'en' }) } })
   assert.equal(en('close.confirm', { title: '{hello} $& 例' }), 'Close “{hello} $& 例”?')
   assert.equal(translator()('close.confirm', { title: 'Demo' }), '关闭“Demo”？')
+})
+
+test('simultaneous owner requests and host tools never leak language into one another', async () => {
+  let release
+  const first = new Promise(resolve => {
+    release = resolve
+  })
+  const route = apiRoute(
+    {
+      fail: async ({ wait }) => {
+        if (wait) await first
+        else release()
+        requireId('')
+      },
+    },
+    { warn() {} },
+  )
+  const request = async (tag, wait = false) => {
+    const res = await route.fetch(
+      new Request('http://localhost' + route.path, {
+        method: 'POST',
+        headers: {
+          'x-sidechat-plus': '1',
+          'content-type': 'application/json',
+          ...(tag ? { 'x-sidechat-plus-language': tag } : {}),
+        },
+        body: JSON.stringify({ op: 'fail', wait }),
+      }),
+    )
+    assert.equal(res.status, 400)
+    return (await res.json()).error
+  }
+  assert.deepEqual(await Promise.all([request('en-US', true), request('zh-Hans')]), [
+    'Invalid session ID.',
+    '会话编号无效',
+  ])
+  assert.equal(await request(), '会话编号无效')
+  const ctx = {
+    get: () => ({
+      describe: opts => {
+        assert.equal(opts.redactSecrets, true)
+        return [{ ns: 'locale', value: { preference: 'en' } }]
+      },
+    }),
+  }
+  assert.equal(
+    forTool(ctx, () => t('queue.title')),
+    'Side conversation',
+  )
+  assert.equal(
+    withLanguage('zh', () => forTool(ctx, () => t('queue.title'))),
+    '侧边对话',
+  )
+  assert.equal(t('queue.title'), '侧边对话')
 })

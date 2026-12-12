@@ -70,7 +70,7 @@ function Panel({ ctx, target, close }) {
   useEffect(() => {
     const abort = new AbortController()
     setError('')
-    api('status', { sessionId: target.sessionId }, abort.signal)
+    api(ctx, 'status', { sessionId: target.sessionId }, abort.signal)
       .then(setStatus)
       .catch(e => {
         if (!abort.signal.aborted) setError(e.message)
