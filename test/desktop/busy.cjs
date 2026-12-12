@@ -38,9 +38,20 @@ module.exports = async ({ ctx, post, a, side, create, say, envelope }) => {
   const began = observed('user', 'SLOW-BUSY')
   const slow = say(recipient, 'SLOW-BUSY')
   await began
-  const requested = await attempt(recipient, a, 'authorized-manual-call')
-  assert.ok(requested.value.message_id)
+  const requests = await Promise.all([
+    attempt(recipient, a, 'authorized-manual-call'),
+    attempt(recipient, a, 'authorized-manual-call'),
+  ])
+  assert.equal(requests.filter(r => r.value?.message_id).length, 1)
+  assert.match(requests.find(r => r.isError)?.error?.message ?? '', /本轮已尝试/)
+  const retry = await attempt(recipient, a, ' authorized-manual-call ')
+  assert.equal(retry.isError, true)
   await a.whenIdle()
+  const counted = async () =>
+    (await a.session.readEvents()).filter(
+      e => e.type === 'user/message' && e.data.content.some(c => c.text === 'authorized-manual-call'),
+    ).length
+  assert.equal(await counted(), 1)
   const args = await envelope(a, recipient, 'SLOW-CONSUME-1')
   const models = await post('models', { targetId: recipient.id })
   await post('send', { ...args, selection: { provider: models.provider, model: 'extended' } }, 409)
@@ -72,6 +83,14 @@ module.exports = async ({ ctx, post, a, side, create, say, envelope }) => {
     ),
     false,
   )
+  const next = observed('user', 'SLOW-REPEAT')
+  const again = say(recipient, 'SLOW-REPEAT')
+  await next
+  assert.ok((await attempt(recipient, a, 'authorized-manual-call')).value.message_id)
+  await again
+  await a.whenIdle()
+  assert.equal(await counted(), 2)
+  console.log('PASS concurrent and delayed model retries deduplicate, a new user turn can send again')
   console.log(
     'PASS active-user send, busy recipient, two distinct senders, shared turn, relay recursion blocked',
   )
