@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import setup from '../setup/plan.cjs'
+import { locale } from '../setup/i18n.cjs'
+process.env.DSH_PLUS_LANG = 'zh'
 const { plan, append, undo, SIDE, PLUS, CONTROL, QUERY, INDEX } = setup
 const bare = [
   { id: 'control', name: CONTROL, disabled: true },
@@ -70,4 +72,20 @@ test('uninstall restores bytes for empty and existing configs, retaining later u
     assert.throws(() => undo(edited.text.replace('first-search', 'startup'), edited), /已改动/)
   }
   assert.throws(() => append('[{"id":"foreign"}]', plan(bare).patches), /未改写/)
+})
+
+test('installer language selection follows overrides and preserves component names', () => {
+  assert.equal(locale({ LANG: 'zh_CN.UTF-8' }), 'zh')
+  assert.equal(locale({ LC_ALL: 'en_GB.UTF-8', LANG: 'zh_CN.UTF-8' }), 'en')
+  assert.equal(locale({ DSH_PLUS_LANG: 'zh-Hans', LC_ALL: 'en_US.UTF-8' }), 'zh')
+  assert.equal(locale({ DSH_PLUS_LANG: 'fr' }), 'en')
+  process.env.DSH_PLUS_LANG = 'en'
+  try {
+    assert.throws(
+      () => plan([...full, { id: 'dup', name: SIDE }]),
+      /Multiple instances of @deepseek-ai\/dsh-client-ui-sidechat/,
+    )
+  } finally {
+    process.env.DSH_PLUS_LANG = 'zh'
+  }
 })

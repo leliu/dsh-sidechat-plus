@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { dictionaries, translator } from '../client/i18n.js'
 import { messages, withLanguage, forTool, t } from '../lib/i18n.js'
 import { apiRoute, requireId } from '../lib/api.js'
+import setupLocale from '../setup/i18n.cjs'
 import { language } from '../lib/language.js'
 
 export function checkCatalog({ zh, en }) {
@@ -18,6 +19,7 @@ export function checkCatalog({ zh, en }) {
 test('supported UI locales have identical message keys and parameters', () => {
   checkCatalog(dictionaries)
   checkCatalog(messages)
+  checkCatalog(setupLocale.dictionaries)
   assert.equal(language('zh-Hans'), 'zh')
   assert.equal(language('en-GB'), 'en')
   assert.equal(language('de'), 'en')

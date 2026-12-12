@@ -21,6 +21,12 @@ const commands = {
   upgrade: '3-更新.command',
   remove: '4-撤销安装.command',
 }
+const english = {
+  check: 'English/1-Check.command',
+  install: 'English/2-Install.command',
+  upgrade: 'English/3-Update.command',
+  remove: 'English/4-Uninstall.command',
+}
 function prepareKit() {
   let zip = process.env.DSH_SETUP_ZIP
   if (!zip) {
@@ -53,10 +59,10 @@ function fixture(variant, patch) {
     join(profile, 'pnpm-workspace.yaml'),
     "packages:\n  - '.'\nnodeLinker: hoisted\nautoInstallPeers: false\n",
   )
-  const run = (mode, input = 'y\n') => {
+  const run = (mode, input = 'y\n', language = 'zh') => {
     const fromZip = variant === 'default'
     const proc = spawnSync(
-      fromZip ? join(kit, commands[mode]) : process.execPath,
+      fromZip ? join(kit, (language === 'en' ? english : commands)[mode]) : process.execPath,
       fromZip ? [] : [main, mode],
       {
         input,
@@ -70,6 +76,7 @@ function fixture(variant, patch) {
           TMPDIR: tmpdir(),
           DSH_HOME: root,
           DSH_APP: process.env.DSH_APP,
+          DSH_PLUS_LANG: fromZip ? undefined : language,
           DSH_PLUS_TGZ: fromZip ? undefined : tarball,
           DSH_SIDECHAT_TGZ: side && resolve(side),
           DSH_SETUP_OFFLINE: side ? '1' : '0',
@@ -116,26 +123,30 @@ try {
   const bare = fixture('default', '# local settings\n[]\n')
   const initial = bare.text()
   assert.match(bare.run('check'), /待安装.*sidechat/)
+  assert.match(bare.run('check', '\n', 'en'), /To install.*sidechat/)
   assert.equal(bare.text(), initial)
+  assert.match(bare.run('install', 'n\n', 'en'), /Type y and press Return/)
   bare.run('install', 'n\n')
   assert.equal(bare.text(), initial)
   assert.deepEqual(bare.bundles(), base)
   assert.deepEqual(bare.read().dependencies, {})
-  bare.run('install')
+  assert.match(bare.run('install', 'y\n', 'en'), /Verified. Changes take effect/)
   assert.deepEqual(bare.bundles(), [...base, official, plus])
   const live = bare.text()
   assert.match(live, /first-search/)
   assert.match(bare.run('install'), /没有重复安装/)
   assert.equal(bare.text(), live)
+  assert.match(bare.run('upgrade', 'y\n', 'en'), /Settings backup/)
   bare.run('upgrade')
   assert.equal(bare.text(), live)
   assert.deepEqual(bare.bundles(), [...base, official, plus])
   exercise(bare)
-  bare.run('remove')
+  assert.match(bare.run('remove', 'y\n', 'en'), /Existing components and conversation data were kept/)
+  assert.match(bare.run('remove'), /没有由本安装程序管理/)
   assert.deepEqual(bare.bundles(), base)
   assert.equal(bare.text(), initial)
   console.log(
-    'PASS macOS ZIP launchers from a Unicode path, cancel, install, re-install, upgrade and removal',
+    'PASS English and Chinese macOS ZIP launchers from a Unicode path, cancel, install, re-install, upgrade and removal',
   )
   const custom = fixture(
     'existing',

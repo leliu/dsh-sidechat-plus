@@ -1,4 +1,5 @@
 'use strict'
+const { t } = require('./i18n.cjs')
 const { createRequire } = require('node:module')
 const { spawnSync } = require('node:child_process')
 const { join, resolve } = require('node:path')
@@ -32,14 +33,14 @@ function hostAdapter() {
   const { runPluginCommand } = host('@deepseek-ai/dsh-plugin-manager/operations')
   const read = () => boot.readProfileManifest('dsh', dir)
   const describe = () => {
-    if (!existsSync(join(dir, 'package.json'))) throw Error('未找到 Desktop 配置，请先启动一次应用。')
+    if (!existsSync(join(dir, 'package.json'))) throw Error(t('host.profile'))
     const manifest = read()
     // loadProfileDirectory can retire old bundles on disk. Read the individual
     // bundle layers instead, so even an old profile stays byte-identical on check.
     const layers = (manifest.dsh?.profile?.bundles ?? []).flatMap(name => {
       const pkg = boot.resolveBundleDir('dsh', name, installAnchor, dir)
       const info = boot.readProfileManifest('dsh', pkg)
-      if (!info.dsh?.bundle) throw Error('无法读取已安装的组件 ' + name)
+      if (!info.dsh?.bundle) throw Error(t('host.bundle', { name }))
       return boot.bundlePatchPaths(pkg, info.dsh.bundle).flatMap(p => boot.loadOverlayPatches('dsh', p))
     })
     const local = boot.loadOptionalPatches('dsh', patchPath) ?? []
@@ -48,7 +49,7 @@ function hostAdapter() {
       plan(boot.composeEntries([structuredClone([...layers, ...local, ...extra, ...shared])]))
     const result = inspect()
     const verify = inspect(result.patches)
-    if (verify.patches.length) throw Error('更高优先级的配置阻止启用组件，未覆盖。')
+    if (verify.patches.length) throw Error(t('host.override'))
     return result
   }
   async function operation(args, expected) {
@@ -70,7 +71,7 @@ function hostAdapter() {
         },
       },
     )
-    if (result.exitCode !== 0) throw Error('官方插件管理器操作未完成，日志在 ' + result.logPath)
+    if (result.exitCode !== 0) throw Error(t('host.manager', { path: result.logPath }))
   }
   return { dir, home, version, read, describe, operation, patchPath }
 }
