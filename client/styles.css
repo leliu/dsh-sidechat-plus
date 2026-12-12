@@ -1,0 +1,11 @@
+.scp-modal{width:min(640px,calc(100vw - 40px));max-height:min(80vh,760px);margin:auto;padding:0;background:var(--dsr-bg-base,Canvas);color:var(--dsr-text-primary,CanvasText);border:1px solid color-mix(in srgb,currentColor 12%,transparent);border-radius:18px;box-shadow:0 14px 72px #0a193433;font:inherit;font-size:14px;overflow:auto}
+.scp-modal::backdrop{background:#10182845}
+.scp-modal header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px 12px;font-size:16px}
+.scp-modal button{font:inherit;border:0;background:none;cursor:pointer;border-radius:8px;padding:6px 10px;color:inherit}
+.scp-modal button:hover{background:color-mix(in srgb,currentColor 7%,transparent)}
+.scp-body{padding:6px 22px 24px}
+.scp-deps{padding:0;list-style:none;display:grid;gap:10px}
+.scp-deps li{display:flex;gap:12px;justify-content:space-between;align-items:center}
+.scp-deps span{color:#198261}
+.scp-deps em,.scp-error{color:#c76815;font-style:normal}
+.scp-muted{opacity:.72;line-height:1.65;font-size:13px}

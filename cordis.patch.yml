@@ -1,0 +1,4 @@
+# SideChat, session query and delivery are owned by the host.
+- insert:
+    - id: sidechat-plus
+      name: dsh-sidechat-plus

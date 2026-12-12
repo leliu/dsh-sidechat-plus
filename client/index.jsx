@@ -1,0 +1,57 @@
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { api } from './api.js'
+import styles from './styles.css'
+
+export const inject = ['slots', 'commandUi']
+
+function Dependencies({ status }) {
+  const rows = [['side', '官方侧边对话'], ['query', '官方会话查询'], ['send', '官方消息投递'], ['fork', '原生会话分叉']]
+  return <>
+    <ul className="scp-deps">{rows.map(([id, name]) =>
+      <li key={id}>{name}{status[id] ? <span>已启用</span> : <em>未启用</em>}</li>)}</ul>
+    {!status.side && <p className="scp-muted">在插件管理器安装并启用与桌面版本对应的 @deepseek-ai/dsh-client-ui-sidechat。</p>}
+    {!status.query && <p className="scp-muted">启用 tool-session-query 和会话搜索索引后，可按目录查询历史。</p>}
+    {!status.send && <p className="scp-muted">投递需要启用 tool-session-control。启用后，拥有该工具的智能体也可以向其他目录的会话发消息。</p>}
+  </>
+}
+
+function Panel({ target, close }) {
+  const ref = useRef(null)
+  const [status, setStatus] = useState(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    const dialog = ref.current
+    dialog.showModal()
+    const abort = new AbortController()
+    api('status', { sessionId: target.sessionId }, abort.signal)
+      .then(setStatus).catch(e => { if (!abort.signal.aborted) setError(e.message) })
+    return () => { abort.abort(); dialog.close() }
+  }, [target])
+  return <dialog className="scp-modal" ref={ref} aria-label="会话增强" onCancel={close}>
+    <header><strong>会话增强</strong><button type="button" aria-label="关闭" onClick={close}>✕</button></header>
+    <div className="scp-body">
+      {error ? <p role="alert" className="scp-error">{error}</p> : status ? <Dependencies status={status}/> : '正在检查官方组件…'}
+    </div>
+  </dialog>
+}
+
+export function apply(ctx) {
+  const style = document.createElement('style')
+  style.textContent = styles
+  ctx.effect(() => { document.head.append(style); return () => style.remove() }, 'sidechat-plus: styles')
+  const listeners = new Set()
+  let current = null
+  const show = value => { current = value; for (const cb of listeners) cb() }
+  const subscribe = cb => { listeners.add(cb); return () => listeners.delete(cb) }
+  function Overlay() {
+    const target = useSyncExternalStore(subscribe, () => current)
+    return target ? <Panel target={target} close={() => show(null)}/> : null
+  }
+  ctx.effect(() => ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+    name: 'shell.overlay', id: 'sidechat-plus.panel',
+  }, Overlay)), 'sidechat-plus: panel')
+  ctx.effect(() => ctx.commandUi.register({
+    name: 'sideplus', label: () => '会话增强', description: () => '查看官方侧聊、分支和收发能力',
+    available: () => true, ui: { kind: 'action', run: session => show({ sessionId: session.sessionId }) },
+  }), 'sidechat-plus: command')
+}
