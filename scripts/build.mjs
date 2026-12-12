@@ -8,7 +8,9 @@ await build({
   platform: 'browser',
   target: 'es2022',
   external: ['react', 'react-dom', '@deepseek-ai/*'],
-  banner: { js: 'window.__ModuleLoader__.load({id:"dsh-sidechat-plus",factory(require){const module={exports:{}};const exports=module.exports;' },
+  banner: {
+    js: 'window.__ModuleLoader__.load({id:"dsh-sidechat-plus",factory(require){const module={exports:{}};const exports=module.exports;',
+  },
   footer: { js: 'return module.exports;}});' },
   outfile: 'dist/client.js',
   legalComments: 'none',

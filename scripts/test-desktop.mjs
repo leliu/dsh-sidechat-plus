@@ -6,25 +6,35 @@ import { fileURLToPath } from 'node:url'
 
 const app = process.env.DSH_APP ?? '/Applications/DeepSeek Harness.app'
 const electron = join(app, 'Contents/MacOS/DeepSeek Harness')
-const side = resolve(process.env.DSH_SIDECHAT_DIR ??
-  join(homedir(), '.dsh/profiles/desktop/node_modules/@deepseek-ai/dsh-client-ui-sidechat'))
+const side = resolve(
+  process.env.DSH_SIDECHAT_DIR ??
+    join(homedir(), '.dsh/profiles/desktop/node_modules/@deepseek-ai/dsh-client-ui-sidechat'),
+)
 const runtime = join(app, 'Contents/Resources')
 const script = fileURLToPath(new URL('../test/desktop/runner.cjs', import.meta.url))
 for (const mode of ['bare', 'official']) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'sidechat-plus-test-')))
   try {
-    for(const phase of mode==='bare'?[mode]:[mode,'restart']) {
+    for (const phase of mode === 'bare' ? [mode] : [mode, 'restart']) {
       const result = spawnSync(electron, [script, phase, side, runtime], {
-        cwd: root, stdio: 'inherit', timeout: 110000,
+        cwd: root,
+        stdio: 'inherit',
+        timeout: 110000,
         env: {
-          DSH_TEST_WORKTREE_POOL: process.env.DSH_TEST_WORKTREE_POOL, PATH: process.env.PATH, LANG: 'en_US.UTF-8', TMPDIR: tmpdir(),
-          HOME: root, DSH_HOME: root, ELECTRON_RUN_AS_NODE: '1', DSH_TELEMETRY_DISABLED: '1',
+          DSH_TEST_WORKTREE_POOL: process.env.DSH_TEST_WORKTREE_POOL,
+          PATH: process.env.PATH,
+          LANG: 'en_US.UTF-8',
+          TMPDIR: tmpdir(),
+          HOME: root,
+          DSH_HOME: root,
+          ELECTRON_RUN_AS_NODE: '1',
+          DSH_TELEMETRY_DISABLED: '1',
           DSH_PRIMARY_RUNTIME: join(runtime, 'runtime/primary-runtime'),
         },
       })
       if (result.error) throw result.error
-      if (result.status !== 0 || !existsSync(join(root,'pass-'+phase))) {
-        console.error('Harness scenario did not complete',phase)
+      if (result.status !== 0 || !existsSync(join(root, 'pass-' + phase))) {
+        console.error('Harness scenario did not complete', phase)
         process.exitCode = 1
         break
       }

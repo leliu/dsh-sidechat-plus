@@ -31,6 +31,8 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "format": "prettier --write lib client scripts setup test",
+    "format:check": "prettier --check lib client scripts setup test",
     "pretest": "npm run build",
     "test": "node --test test/*.test.js",
     "test:desktop": "npm run build && node scripts/test-desktop.mjs",
@@ -61,6 +63,7 @@
   "devDependencies": {
     "esbuild": "0.28.2",
     "jsdom": "29.1.1",
+    "prettier": "3.9.10",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   }
