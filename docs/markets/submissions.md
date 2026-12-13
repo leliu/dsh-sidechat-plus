@@ -28,6 +28,17 @@ Each link opens the original submission and its current review status. Several a
 | Awesome DSH Plugins · kejixiaoliang | [PR #281](https://github.com/kejixiaoliang/awesome-dsh-plugins/pull/281) |
 | Awesome DSH Plugin · Alex-Yanggg | [PR #216](https://github.com/Alex-Yanggg/awesome-DSH-plugin/pull/216) |
 | Awesome Omni DSH Plugins | [PR #3735](https://github.com/diegosouzapw/awesome-omni-dsh-plugins/pull/3735) |
+| dshlib | [Issue #5](https://github.com/dshlib/dshlib/issues/5) |
+| dshbase | [Issue #371](https://github.com/ylwl1997/dshbase/issues/371) |
+| dsh-store · qianyumeng0228 | [Issue #1](https://github.com/qianyumeng0228/dsh-store/issues/1) |
+| dshplugin.io | [Issue #67](https://github.com/tjsdyy/dshplugin/issues/67) |
+| BeanCode · 豆码插件库 | [Issue #1](https://github.com/soycodetrail/deepseek-harness-plugins/issues/1) |
+| Awesome DSH Plugins · walkinglabs | [Issue #176](https://github.com/walkinglabs/awesome-deepseek-harness-plugins/issues/176) |
+| Awesome DeepSeek Harness · fendouai | [Issue #150](https://github.com/fendouai/awesome-deepseek-harness/issues/150) |
+| 1024 Store | [PR #1219](https://github.com/imsai-sh/awesome-deepseek-harness-plugins/pull/1219) |
+| Awesome DeepSeek Harness · Dominic789654 | [PR #916](https://github.com/Dominic789654/awesome-deepseek-harness/pull/916) |
+| Mayfly · Ephemeral AI Lab | [PR #24](https://github.com/Ephemeral-AI-Lab/dsh-plugins/pull/24) |
+| Awesome DSH Plugins · vvlife | [PR #191](https://github.com/vvlife/awesome-deepseek-harness-plugins/pull/191) |
 
 ## 自动发现 / Automatic discovery
 
