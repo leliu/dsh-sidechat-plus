@@ -1,6 +1,8 @@
 # SideChat Plus 0.2.0 双语验收
 
-2026 年 12 月 13 日，macOS，DeepSeek Harness Desktop 0.3.0-rc.1。构建代码为 [4a97a27](https://github.com/leliu/dsh-sidechat-plus/commit/4a97a274196c8ee79c10d8a81bf79bf1785164f9)。[中文说明](../README.md)和[英文说明](../README.en.md)随安装包提供。
+[English](verification-0.2.0.en.md) · [正式下载与校验](#正式下载与校验)
+
+2026 年 12 月 13 日，macOS，DeepSeek Harness Desktop 0.3.0-rc.1。日常窗口测试先用本地候选版 [4a97a27](https://github.com/leliu/dsh-sidechat-plus/commit/4a97a274196c8ee79c10d8a81bf79bf1785164f9)。[中文说明](../README.md)和[英文说明](../README.en.md)随安装包提供。
 
 ## 日常桌面窗口
 
@@ -8,7 +10,7 @@
 
 | 操作 | 实际结果 |
 | --- | --- |
-| 正常退出，运行更新器并重开 | 旧安装升级到 0.2.0。安装的 28 份文件与最后交付的 tgz 逐个一致。官方 SideChat 和增强包各注册一次。原有九项依赖和本地链接均保留。 |
+| 正常退出，运行更新器并重开 | 旧安装升级到 0.2.0。安装的 28 份文件与当时的候选版 tgz 逐个一致。官方 SideChat 和增强包各注册一次。原有九项依赖和本地链接均保留。 |
 | 从中文切到英文 | 会话列表、范围筛选、收发记录、历史引用、文本附件、单次模型、转发与分支目录选择均显示英文，未确认发送或创建分支。 |
 | 比较切换前后结果 | 当前文件夹的 12 个会话编号及顺序一致，7 条收发记录的编号及顺序一致。保留原中文标题和正文、选中的侧聊、未发送的引用草稿。 |
 | 检查官方组件 | 两种语言下，官方侧边对话、会话查询、消息投递和原生分支均已启用。 |
@@ -26,11 +28,15 @@
 | 宿主保存语言时重排了配置 | 修复对管理段逐字节匹配的限制。识别原有 JSON 行的换行与空格，保留新增语言项。修改值、重复键、缺少标记或归属不明时仍拒绝覆盖。使用触发问题的日常配置只读演算，卸载动作仅在临时配置执行。 |
 | 市场安装验证 | Desktop 命令行使用临时 `DSH_HOME`，分别安装本地 tgz、固定到完整提交号的本地 Git 源，核对预编译客户端、英文文件和注册次数后移除。官方解析器接受 HTTP 和 Git 两类索引地址。详情解析器正确选择中文、英文和不支持语言时的英文说明。 |
 
-## 本地交付件
+## 正式下载与校验
 
-| 文件 | SHA-256 |
+[v0.2.0 正式版](https://github.com/leliu/dsh-sidechat-plus/releases/tag/v0.2.0) 对应 [e048d6e](https://github.com/leliu/dsh-sidechat-plus/commit/e048d6e756c03510e975e6178688c2708cf0bd5d)。从 GitHub 重新下载两个附件与 [SHA256SUMS](https://github.com/leliu/dsh-sidechat-plus/releases/download/v0.2.0/SHA256SUMS)，使用 `shasum -a 256 -c SHA256SUMS` 验证，两份文件与发布前的本地构建逐字节一致。
+
+| 公开附件 | SHA-256 |
 | --- | --- |
-| `SideChat-Plus-0.2.0-macOS.zip` | `beb7d03951944b97e5f39c9e25e59a8ffbf02ac7013f5622eb7b723dba334ce5` |
-| `dsh-sidechat-plus-0.2.0.tgz` | `21401117234112ba33d1b5c3471225e4bb97b4263475c3e48b238ae073de391f` |
+| [SideChat-Plus-0.2.0-macOS.zip](https://github.com/leliu/dsh-sidechat-plus/releases/download/v0.2.0/SideChat-Plus-0.2.0-macOS.zip) | `7a8ffbf0dcb0fb334ad72b77ffa7a525e904b7e3d92e8bed84dfaea12a115c84` |
+| [dsh-sidechat-plus-0.2.0.tgz](https://github.com/leliu/dsh-sidechat-plus/releases/download/v0.2.0/dsh-sidechat-plus-0.2.0.tgz) | `0c393dc1edde2db75ecb0afe721348b0cc723d564ae7eae0e5397a053a78a97a` |
 
-[市场材料与入口](markets/README.md)的校验只证明本地格式、文件和安装链路。本地快照没有公开下载地址，不能用来证明市场已收录。实际发布时如调整公开仓库地址、许可或安装说明，需要针对公开产物重新核验并记录新的哈希值。跨平台和 Codex 功能对齐范围见[原验收表](acceptance.md)。
+- 正式源码独立构建与 57 项测试通过。正式 tgz 共 29 个文件。与日常候选版逐个比较，运行代码、语言文件、图标和补丁共 25 项字节一致。正式包新增 `LICENSE`，更新两份 README 和 `package.json` 的发布信息。日常安装保留原状。
+- 用 Desktop 命令行在独立 `DSH_HOME` 从公开的 tgz 地址及固定到发布提交的 Git 地址分别安装、检查并移除。在两套临时配置中运行下载的 ZIP，覆盖全新安装和复用官方组件。首次联网获取官方组件时，测试进程两次超时。只延长测试程序的超时时间后，在线、离线测试均通过。
+- [自托管插件索引](https://raw.githubusercontent.com/leliu/dsh-sidechat-plus/main/index.json) 提供中英文描述。索引指向同一提交，已用 Desktop 自带的解析器检查。已能下载并安装，社区是否收录由各目录单独决定。详见[发布与市场投稿](markets/README.md)和[功能验收范围](acceptance.md)。
