@@ -2,7 +2,11 @@
   "name": "dsh-sidechat-plus",
   "version": "0.2.0",
   "type": "module",
-  "private": true,
+  "license": "MIT",
+  "homepage": "https://github.com/leliu/dsh-sidechat-plus#readme",
+  "bugs": {
+    "url": "https://github.com/leliu/dsh-sidechat-plus/issues"
+  },
   "description": "Side conversations, branch navigation, message handoff and reply tracking for DeepSeek Harness Desktop.",
   "repository": {
     "type": "git",
@@ -24,7 +28,8 @@
     "dist/client.js",
     "cordis.patch.yml",
     "README.md",
-    "README.en.md"
+    "README.en.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=22.19.0",
