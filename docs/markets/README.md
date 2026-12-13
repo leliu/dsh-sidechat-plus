@@ -34,6 +34,8 @@ DSH_CHECK_PUBLIC_INDEX=1 npm run market:check -- index.json "$SHA"
 
 ## 生成待审材料
 
+DSH Market 的卡片使用 [180 像素 PNG](icon-180.png)。在仓库根目录用 `rsvg-convert -w 180 -h 180 -o docs/markets/icon-180.png icon.svg` 从插件原图导出。先把文件发布到 GitHub，再给该市场的 YAML 加上 `icon` 字段，指向已核验的原始图片地址。其他目录单独核对支持的字段。
+
 ```sh
 node docs/markets/drafts.mjs "$PUBLIC_CHECKOUT" "$SHA" YYYY-MM-DD "$NEW_OUTPUT_DIRECTORY"
 ```

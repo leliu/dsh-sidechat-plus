@@ -38,6 +38,8 @@ The tests use the installed Desktop search service and an empty inventory. They 
 
 ## Prepare submissions
 
+DSH Market accepts a [180 px PNG](icon-180.png) for its storefront. Run `rsvg-convert -w 180 -h 180 -o docs/markets/icon-180.png icon.svg` from the project root to export the existing icon. Publish it first and verify the raw GitHub file before adding its URL to the `icon` field of the DSH Market YAML. Check other directories for field support.
+
 The following command generates local files under a fresh directory. Replace the date with the actual verification date. Use `--preview` for a private rehearsal. The script never sends a submission.
 
 ```sh
