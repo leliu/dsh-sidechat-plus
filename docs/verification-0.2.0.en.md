@@ -36,7 +36,7 @@ The installed candidate contained 28 files. The release tarball contains 29. The
 - **Downloaded installer** — Exercised Chinese and English launchers, spaces and Chinese characters in paths, cancellation, fresh install, reuse, upgrade, removal and preferences reformatted by the host. Two online attempts timed out while fetching an official component. The online and offline suites passed after increasing only the test timeout.
 - **Public installation** — Used the bundled Desktop CLI with isolated `DSH_HOME` directories to install, inspect and remove the public tarball and the Git source pinned to the release commit. The installed parser accepted the [bilingual plugin index](https://raw.githubusercontent.com/leliu/dsh-sidechat-plus/main/index.json). Directory review is separate from download availability.
 
-See the [feature coverage table](acceptance.md) for the limits of the Codex comparison. Other operating systems, cloud sessions and multi-device behavior remain unverified.
+See the [feature coverage table](acceptance.en.md) for the limits of the Codex comparison. Other operating systems, cloud sessions and multi-device behavior remain unverified.
 
 ## Post-release discovery checks
 

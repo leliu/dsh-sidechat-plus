@@ -1,6 +1,6 @@
 # SideChat Plus 0.2.0 双语验收
 
-[English](verification-0.2.0.en.md) · [正式下载与校验](#正式下载与校验)
+[English](verification-0.2.0.en.md) · [49 项功能对照](acceptance.md) · [正式下载与校验](#正式下载与校验)
 
 2026 年 12 月 13 日，macOS，DeepSeek Harness Desktop 0.3.0-rc.1。日常窗口测试先用本地候选版 [4a97a27](https://github.com/leliu/dsh-sidechat-plus/commit/4a97a274196c8ee79c10d8a81bf79bf1785164f9)。[中文说明](../README.md)和[英文说明](../README.en.md)随安装包提供。
 

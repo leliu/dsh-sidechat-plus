@@ -1,5 +1,7 @@
 # SideChat Plus 验收记录
 
+[English](acceptance.en.md) · [安装和使用](../README.md) · [0.2.0 双语验收](verification-0.2.0.md)
+
 2026-12-13 · macOS · DeepSeek Harness Desktop 0.3.0-rc.1 · 49 项对照。
 
 每行按主要证据归类。数字表示测试覆盖范围，无法据此推断与 Codex 完全等价。桌面轮次与当时版本见[窗口操作记录](./desktop.md)。[完整表格](./acceptance.csv)保留开发前观察、原计划、验证步骤和现状。
