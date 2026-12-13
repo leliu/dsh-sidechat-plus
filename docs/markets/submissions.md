@@ -39,6 +39,8 @@ Each link opens the original submission and its current review status. Several a
 | Awesome DeepSeek Harness · Dominic789654 | [PR #916](https://github.com/Dominic789654/awesome-deepseek-harness/pull/916) |
 | Mayfly · Ephemeral AI Lab | [PR #24](https://github.com/Ephemeral-AI-Lab/dsh-plugins/pull/24) |
 | Awesome DSH Plugins · vvlife | [PR #191](https://github.com/vvlife/awesome-deepseek-harness-plugins/pull/191) |
+| DSH Suite | [Issue #247](https://github.com/whyihaveyou/dsh-suite/issues/247) |
+| Awesome DeepSeek Harness · awesome-deepseekharness | [PR #260](https://github.com/awesome-deepseekharness/awesome-deepseek-harness/pull/260) |
 
 ## 自动发现 / Automatic discovery
 
