@@ -119,7 +119,9 @@ function fixture(variant, patch) {
       {
         input,
         cwd: dir,
-        timeout: 130000,
+        // Each registry fetch can wait for a retry. Keep the installer's own
+        // 120-second idle deadline and give a progressing online run more time.
+        timeout: !side && mode === 'install' ? 360000 : 130000,
         encoding: 'utf8',
         env: {
           PATH: process.env.PATH,
