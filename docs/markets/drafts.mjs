@@ -52,6 +52,9 @@ const cli =
 const product = 'SideChat Plus'
 const id = 'github:' + repo + '#' + sha
 const remoteInstall = cli.replace('./' + file, release)
+// A directory can pass this command straight to a visitor's terminal.
+// A local archive is only present during a preview or after an explicit download.
+const catalogInstall = preview ? cli : remoteInstall
 const declaredVersion = 'dshTarget ' + verifiedAgainst
 const readme = read('README.md')
 const evidence = [
@@ -137,7 +140,7 @@ json('dshworks/entry.json', {
   verifiedAgainst,
   status: 'verified',
   evidence: 'package.json#dsh.bundle',
-  install: cli,
+  install: catalogInstall,
 })
 json('dsh-go/plugins/' + name + '.json', {
   name,
@@ -158,7 +161,7 @@ write(
     url,
     'installable_dsh_plugin',
     'session_chat',
-    cli,
+    catalogInstall,
     license === 'NOASSERTION' ? 'Not found' : license,
     date,
     'verified',
@@ -178,7 +181,7 @@ write(
     ') | ' +
     zh +
     ' | `' +
-    cli +
+    catalogInstall +
     '` | ' +
     (license === 'NOASSERTION' ? 'Not found' : license) +
     ' · ' +
