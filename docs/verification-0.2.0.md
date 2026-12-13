@@ -48,3 +48,14 @@
 使用已安装的 Desktop 市场服务和临时空白插件清单，分别从公开 HTTPS 索引与 `git+https://github.com/leliu/dsh-sidechat-plus.git` 读取。每个地址用 22 个中英文词查询，均只返回 SideChat Plus，版本 0.2.0，与正式提交一致。“主题”分类中均无结果。两种来源的在线中英文说明均与发布提交一致。未向日常配置添加索引。
 
 本机首次直连原始文件域名时连接中断。联网测试进程沿用已有环境代理后可用。索引刚更新时 HTTPS 一度返回旧内容，稍后以相同地址复测通过。Git 来源的索引本身也可以独立读取，但在线详情仍可能访问原始文件域名。
+
+## 社区市场的安装命令
+
+在 macOS 上使用 Desktop 0.3.0-rc.1 自带的 CLI 和临时 `DSH_HOME`。每个地址都在 `web` 和 `desktop` 两套配置里分别安装、检查并卸载一次。四次检查均读到 0.2.0 和一条增强包注册记录。宿主入口、预编译客户端、补丁、中英文语言包和许可证与发布源码一致。移除后，原有组合包列表恢复。
+
+| 市场 | 检查的安装来源 |
+| --- | --- |
+| [DeepSeek Harness Hub](https://dpharness.com/plugin/leliu/dsh-sidechat-plus) | `leliu/dsh-sidechat-plus` |
+| [DSH Plugin Market](https://dsh-plugin.market/plugin/leliu/dsh-sidechat-plus) | `github:leliu/dsh-sidechat-plus#4fd66c01ae10a717913065d236471f91d3af34a2` |
+
+第一次从 Hub 的地址直连 GitHub，`web` 配置等待下载超时。测试进程沿用已有网络代理后通过。Hub 报告的 `node_version` 在本机未复现，无法从公开信息判断原因。这几项只检查包的安装和移除。桌面用户请按[安装说明](../README.md#安装)配置官方组件。

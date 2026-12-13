@@ -52,6 +52,7 @@ Each link opens the original submission and its current review status. Several a
 | Awesome DSH Plugins · vvlife | [PR #191](https://github.com/vvlife/awesome-deepseek-harness-plugins/pull/191) |
 | DSH Suite | [Issue #247](https://github.com/whyihaveyou/dsh-suite/issues/247) |
 | Awesome DeepSeek Harness · awesome-deepseekharness | [PR #260](https://github.com/awesome-deepseekharness/awesome-deepseek-harness/pull/260) |
+| Awesome DSH Plugins 2026 · Herdeny | [PR #20](https://github.com/Herdeny/awesome-dsh-plugins-2026/pull/20) |
 
 ## 自动发现 / Automatic discovery
 

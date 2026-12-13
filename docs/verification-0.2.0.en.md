@@ -45,3 +45,14 @@ The [index update](https://github.com/leliu/dsh-sidechat-plus/commit/363a5bf1801
 The installed Desktop market service used a temporary, empty bundle inventory to read the HTTPS index and `git+https://github.com/leliu/dsh-sidechat-plus.git`. All 22 Chinese and English queries on each source returned just SideChat Plus 0.2.0. The theme category returned zero matches. Both remote language guides matched the pinned commit. These tests added no permanent index to the Desktop profile.
 
 Direct access to the raw file host initially failed on the test network. Using the existing proxy in the test process worked. HTTPS briefly served an older index after publication, then passed a repeat of the same checks. Reading the Git index works independently, but loading details can still require access to GitHub's raw file host.
+
+## Installation sources shown by community directories
+
+We tested the CLI bundled with Desktop 0.3.0-rc.1 on macOS in temporary `DSH_HOME` directories. Each source installed and uninstalled in both the `web` and `desktop` profiles. All four installations registered SideChat Plus 0.2.0 once. The host entry point, compiled client, patch, two locale files and license matched the release source. Each removal restored the original bundle list.
+
+| Directory | Source tested |
+| --- | --- |
+| [DeepSeek Harness Hub](https://dpharness.com/plugin/leliu/dsh-sidechat-plus) | `leliu/dsh-sidechat-plus` |
+| [DSH Plugin Market](https://dsh-plugin.market/plugin/leliu/dsh-sidechat-plus) | `github:leliu/dsh-sidechat-plus#4fd66c01ae10a717913065d236471f91d3af34a2` |
+
+The first direct connection to GitHub for the Hub source timed out in the `web` profile. Retrying with the existing network proxy in the test process worked. We could not reproduce the Hub's `node_version` result or determine its cause from the public report. These checks cover package installation and removal. For Desktop, [follow the setup guide](../README.en.md#install) to configure the official components.
