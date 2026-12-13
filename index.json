@@ -43,7 +43,24 @@
           "sidechat",
           "session",
           "handoff",
-          "git-worktree"
+          "git-worktree",
+          "侧聊",
+          "侧边会话",
+          "分支会话",
+          "会话分支",
+          "跨会话",
+          "跨会话消息",
+          "交接",
+          "回执",
+          "工作树",
+          "转发",
+          "side chat",
+          "side conversation",
+          "branch navigation",
+          "fork",
+          "cross-session",
+          "message handoff",
+          "reply tracking"
         ]
       },
       "versions": [

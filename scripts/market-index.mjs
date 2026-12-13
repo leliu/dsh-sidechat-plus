@@ -5,6 +5,28 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { writeFileSync } from 'node:fs'
 
+// Desktop ranks title and description tokens, so a synonym or a compound
+// phrase in the other language needs its own searchable term.
+const searchTerms = [
+  '侧聊',
+  '侧边会话',
+  '分支会话',
+  '会话分支',
+  '跨会话',
+  '跨会话消息',
+  '交接',
+  '回执',
+  '工作树',
+  '转发',
+  'side chat',
+  'side conversation',
+  'branch navigation',
+  'fork',
+  'cross-session',
+  'message handoff',
+  'reply tracking',
+]
+
 export function buildIndex({ manifest, zh, en, icon, commit, published }) {
   const { author, name, repository, version, engines, keywords } = manifest
   if (!/^[a-f0-9]{40}$/.test(commit)) throw Error('Supply the full release commit SHA.')
@@ -32,7 +54,7 @@ export function buildIndex({ manifest, zh, en, icon, commit, published }) {
         icon: 'data:image/svg+xml;base64,' + icon.toString('base64'),
         repository: { url },
         homepage: url,
-        metadata: { category: 'session', keywords },
+        metadata: { category: 'session', keywords: [...new Set([...(keywords ?? []), ...searchTerms])] },
         versions: [
           {
             version,

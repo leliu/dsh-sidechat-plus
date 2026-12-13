@@ -44,6 +44,28 @@ test('market listing includes bilingual metadata, declared permissions and an im
   )
 })
 
+test('discovery covers English and Chinese session terms while keeping the release source unchanged', () => {
+  const keywords = ['dsh-plugin', 'side chat', '侧聊']
+  const input = { ...sample, manifest: { ...sample.manifest, keywords } }
+  const [entry] = buildIndex(input).plugins
+  const found = entry.metadata.keywords
+  for (const term of [
+    'dsh-plugin',
+    '侧聊',
+    '侧边会话',
+    '分支会话',
+    '交接',
+    '跨会话',
+    'side chat',
+    'branch navigation',
+    'reply tracking',
+  ])
+    assert.ok(found.includes(term), term)
+  assert.deepEqual([...new Set(found)], found)
+  assert.deepEqual(keywords, ['dsh-plugin', 'side chat', '侧聊'])
+  assert.equal(entry.versions[0].source.commit, sample.commit)
+})
+
 test('Desktop details open the matching packaged guide for each language', () => {
   for (const [lang, guide, heading] of [
     ['zh', 'README.md', '## 语言'],
