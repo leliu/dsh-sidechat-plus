@@ -96,7 +96,7 @@ write(
     readme.includes(remoteInstall) && readme.includes(declaredVersion)
       ? 'AllDSH README fields present. Test the published asset first.'
       : 'AllDSH README fields pending. See alldsh/README.fields.md.',
-    'DSH Go 需要已发布的 npm 精确版本和开源许可。DSH Plugin 需要 README 收录授权。其他验证条件见私有仓库的投稿说明。',
+    'DSH Go 需要已发布的 npm 精确版本和开源许可。DSH Plugin 需要 README 收录授权。其他验证条件见仓库的投稿说明。',
   ].join('\n\n'),
 )
 

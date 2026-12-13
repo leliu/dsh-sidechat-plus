@@ -1,6 +1,8 @@
 # SideChat Plus
 
-[简体中文](README.md)  ·  **English**  ·  v0.2.0
+[简体中文](README.md)  ·  **English**  ·  [v0.2.0](https://github.com/leliu/dsh-sidechat-plus/releases/tag/v0.2.0)  ·  [MIT](LICENSE)
+
+[Download for macOS](https://github.com/leliu/dsh-sidechat-plus/releases/download/v0.2.0/SideChat-Plus-0.2.0-macOS.zip)  ·  [Standalone bundle](https://github.com/leliu/dsh-sidechat-plus/releases/download/v0.2.0/dsh-sidechat-plus-0.2.0.tgz)  ·  [Checksums](https://github.com/leliu/dsh-sidechat-plus/releases/download/v0.2.0/SHA256SUMS)
 
 Open a side conversation to investigate a question while the main conversation keeps working. Quote useful answers back into a draft, send a message to a specific branch, or check whether a recipient finished its turn and sent a reply. Branch into a separate Git worktree when two sessions need to edit the same files independently.
 
@@ -41,6 +43,22 @@ If you manage the official components yourself, add the absolute path to `dsh-si
 ```sh
 "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add /absolute/path/dsh-sidechat-plus-0.2.0.tgz
 ```
+
+You can also quit Desktop and install the pinned release directly.
+
+```sh
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add https://github.com/leliu/dsh-sidechat-plus/releases/download/v0.2.0/dsh-sidechat-plus-0.2.0.tgz
+```
+
+### Install from the plugin index
+
+Under **Plugins → Experimental plugins**, enable **Custom plugin indexes**. Choose **Discover → Add index source** and paste this URL. Check the source and version before installing.
+
+```text
+https://raw.githubusercontent.com/leliu/dsh-sidechat-plus/main/index.json
+```
+
+The index pins the prebuilt client to a public Git commit. Choose one installation method. The manifest uses `engines.dsh` for compatibility. The tested release is `dshTarget 0.3.0-rc.1`. Other versions have not been verified. The installer only modifies profiles on the tested version.
 
 ## Everyday use
 
@@ -120,3 +138,9 @@ The second command exercises the plugin manager in temporary profiles, including
 The third command runs the component tests with the installed Desktop locale service and simulated sessions. It checks switching, draft retention and cleanup in a separate process without changing personal preferences.
 
 Also check both languages in the actual Desktop window. Recheck branch navigation, close prompts and model restoration when updating Harness. This release uses reversible compatibility wrappers around `sessionController.fork` and `sidebarRight.closeIn`.
+
+## License and listing
+
+This project is available under the [MIT License](LICENSE). Keep the copyright and license notice with copies of the software.
+
+We authorize [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.

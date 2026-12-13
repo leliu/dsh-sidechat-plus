@@ -1,6 +1,8 @@
 # SideChat Plus · 会话增强
 
-**简体中文**  ·  [English](README.en.md)  ·  v0.2.0
+**简体中文**  ·  [English](README.en.md)  ·  [v0.2.0](https://github.com/leliu/dsh-sidechat-plus/releases/tag/v0.2.0)  ·  [MIT](LICENSE)
+
+[下载 macOS 安装包](https://github.com/leliu/dsh-sidechat-plus/releases/download/v0.2.0/SideChat-Plus-0.2.0-macOS.zip)  ·  [下载独立组合包](https://github.com/leliu/dsh-sidechat-plus/releases/download/v0.2.0/dsh-sidechat-plus-0.2.0.tgz)  ·  [校验文件](https://github.com/leliu/dsh-sidechat-plus/releases/download/v0.2.0/SHA256SUMS)
 
 为 DeepSeek Harness Desktop 增加侧聊快捷操作、分支来源和会话间交接。沿用 Harness 的会话、右栏、命令系统、主题和官方消息投递工具。当前验证环境为 macOS 上的 **DeepSeek Harness Desktop 0.3.0-rc.1**。
 
@@ -43,6 +45,22 @@
 ```sh
 "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add /absolute/path/dsh-sidechat-plus-0.2.0.tgz
 ```
+
+也可以在退出 Desktop 后直接安装指定版本。
+
+```sh
+"/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" plugin --profile desktop add https://github.com/leliu/dsh-sidechat-plus/releases/download/v0.2.0/dsh-sidechat-plus-0.2.0.tgz
+```
+
+### 用插件索引安装
+
+在“插件 → 实验性插件”中启用“自定义插件索引”。打开“发现 → 添加索引源”，粘贴下面的地址，核对仓库和版本后安装。
+
+```text
+https://raw.githubusercontent.com/leliu/dsh-sidechat-plus/main/index.json
+```
+
+索引将安装来源固定在公开的 Git 提交，前端已构建。只选一种安装方式即可。宿主兼容性由 `engines.dsh` 声明，实测目标为 `dshTarget 0.3.0-rc.1`。其他版本尚未完成验证，自动安装器只向这个实测版本写入配置。
 
 ## 日常操作
 
@@ -122,3 +140,9 @@ npm run test:locale
 第三条在独立进程加载已安装 Desktop 自带的语言模块，使用模拟会话和界面容器检查面板切换语言、保留草稿和清理订阅，不会修改个人偏好。
 
 最后请在真实 Desktop 窗口检查两种语言下的面板和快捷键。宿主升级时尤其要检查普通分支来源、关闭确认以及单轮模型恢复，当前版本在 `sessionController.fork` 和 `sidebarRight.closeIn` 上安装了可撤销的兼容处理。
+
+## 许可和收录
+
+本项目采用 [MIT 许可](LICENSE)。使用或分发时请保留版权与许可声明。
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。

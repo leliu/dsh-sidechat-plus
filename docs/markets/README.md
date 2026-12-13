@@ -1,6 +1,6 @@
 # SideChat Plus 发布与市场投稿
 
-核对时间为 2026-12-13，目标版本为 0.2.0，实测环境为 macOS 上的 DeepSeek Harness Desktop 0.3.0-rc.1。本文记录开发仓的发布流程，不随插件安装。
+核对时间为 2026-12-13，目标版本为 0.2.0，实测环境为 macOS 上的 DeepSeek Harness Desktop 0.3.0-rc.1。本文记录本项目的发布流程，不随插件安装。源码和历史提交按 MIT 许可开放。
 
 ## 要发布什么
 
@@ -10,8 +10,8 @@
 
 ## 发布前检查
 
-1. 确认对外公开的内容和许可。开发仓的历史、内部验收记录、日常会话、截图、用户目录、主机地址、私有设置、缓存和凭据全部留在本地或私有仓库。公开副本只保留项目源码、测试、构建工具、界面产物、中英文说明和已批准的许可。公开副本的 `repository.url` 用实际公开地址，保持与 GitHub owner/repo 一致。
-2. 选择真实的发布仓和版本。核查 `private`、`license`、根目录 LICENSE、`engines.dsh`、`dsh.bundle.patch`、`dsh.catalog`、`locale/{zh,en}.json` 中的 `meta.detail`。加入实际可执行的安装命令和测试版本。DSH Plugin 的授权行只写进确认参加该目录的公开仓库。没有选定许可时，`NOASSERTION` 只用于本地草稿。
+1. 发布仓为 [leliu/dsh-sidechat-plus](https://github.com/leliu/dsh-sidechat-plus)，使用原始提交历史。核对 `repository.url` 与实际 GitHub 地址一致。日常会话、个人设置、缓存和凭据不得混入源码、示例或发布附件。
+2. 选择真实的发布仓和版本。核查 `private`、`license`、根目录 LICENSE、`engines.dsh`、`dsh.bundle.patch`、`dsh.catalog`、`locale/{zh,en}.json` 中的 `meta.detail`。加入实际可执行的安装命令和测试版本。DSH Plugin 的授权行已写进中文 README。没有选定许可时，`NOASSERTION` 只用于本地草稿。
 3. 在干净目录执行 `npm ci --ignore-scripts`、`npm run format:check`、`npm test`、`npm run test:locale`、`npm run test:desktop` 和 `npm run bundle`。给 `DSH_SETUP_ZIP` 传刚生成的 ZIP 后执行 `npm run test:setup`。发布仓需跟踪 `dist/client.js`，确保不运行安装脚本也能启动。构建前后应无版本或产物漂移。
 4. 提交可独立安装的发布源码，固定完整 40 位提交号。主题用 `dsh-plugin`、`deepseek-harness`、`dsh-bundle` 和平台相关标签。检查是否已有同名包、同仓库条目或待审投稿。每次写 GitHub 前先用 `gh api user --jq .login` 复核账号。
 5. 在发布仓根目录运行 `npm run market:index -- "$SHA" index.json`。若已有索引，先输出为新文件并审核差异。用 `npm run market:check -- index.json "$SHA"` 让 Desktop 自带解析器核查两种来源地址、固定版本和中英文详情，还可以传入解压的 tgz 包目录作为第三个参数。单独提交索引，避免提交号自引用。GitHub 原始文件订阅地址指向默认分支的 `index.json`。
