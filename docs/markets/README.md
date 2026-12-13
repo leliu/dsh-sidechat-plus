@@ -1,6 +1,6 @@
 # SideChat Plus 发布与市场投稿
 
-[查看各目录的公开投稿回执](submissions.md) · [安装说明](../../README.md#安装) · [Desktop 验证记录](../verification-0.2.0.md)
+[English](README.en.md) · [查看各目录的公开投稿回执](submissions.md) · [安装说明](../../README.md#安装) · [Desktop 验证记录](../verification-0.2.0.md)
 
 核对时间为 2026-12-13，目标版本为 0.2.0，实测环境为 macOS 上的 DeepSeek Harness Desktop 0.3.0-rc.1。本文记录本项目的发布流程，不随插件安装。源码和历史提交按 MIT 许可开放。
 
