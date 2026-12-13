@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "title": {
+    "en": "SideChat Plus",
+    "zh": "SideChat Plus · 会话增强"
+  },
+  "description": {
+    "en": "Trace branches, forward messages and track replies across conversations. Open /sideplus. Follows the Harness language setting (English or Chinese).",
+    "zh": "沿用官方侧边对话，查看分支来源、引用记录、发送消息和跟踪回信。输入 /sideplus 打开。跟随 Harness 的中英文设置。"
+  },
+  "metadata": {
+    "categories": {
+      "session": {
+        "title": {
+          "en": "Sessions",
+          "zh": "会话"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-sidechat-plus",
+      "author": "leliu",
+      "title": {
+        "en": "SideChat Plus",
+        "zh": "会话增强 · SideChat Plus"
+      },
+      "description": {
+        "en": "Trace branches, forward messages and track replies across conversations. Open /sideplus. Follows the Harness language setting (English or Chinese).",
+        "zh": "沿用官方侧边对话，查看分支来源、引用记录、发送消息和跟踪回信。输入 /sideplus 打开。跟随 Harness 的中英文设置。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3QgeD0iMSIgeT0iMSIgd2lkdGg9IjYyIiBoZWlnaHQ9IjYyIiByeD0iMTciIGZpbGw9IiM0MTZiZWEiLz4KICA8ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMy43IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgogICAgPHBhdGggZD0iTTE0IDM1VjE5YzAtMy4zIDIuNy02IDYtNmgxNWMzLjMgMCA2IDIuNyA2IDZ2Nk0xNCAzNWw3LTVoNCIvPgogICAgPHBhdGggZD0iTTMwIDM3YzAtMy4zIDIuNy02IDYtNmg5YzMuMyAwIDYgMi43IDYgNnYxNWwtNy01aC04Yy0zLjMgMC02LTIuNy02LTZ6Ii8+CiAgICA8cGF0aCBkPSJNMjEgMjJoMTBtLTEzIDIwdjJjMCAzLjMgMi43IDYgNiA2aDEiLz4KICA8L2c+Cjwvc3ZnPgo=",
+      "repository": {
+        "url": "https://github.com/leliu/dsh-sidechat-plus"
+      },
+      "homepage": "https://github.com/leliu/dsh-sidechat-plus",
+      "metadata": {
+        "category": "session",
+        "keywords": [
+          "dsh-plugin",
+          "deepseek-harness",
+          "sidechat",
+          "session",
+          "handoff",
+          "git-worktree"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1797129891,
+          "engines": {
+            "dsh": ">=0.3.0-rc.1 <0.4.0-0"
+          },
+          "source": {
+            "type": "git",
+            "url": "https://github.com/leliu/dsh-sidechat-plus",
+            "commit": "e048d6e756c03510e975e6178688c2708cf0bd5d"
+          }
+        }
+      ]
+    }
+  ]
+}
