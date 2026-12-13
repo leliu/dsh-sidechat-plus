@@ -18,6 +18,18 @@
 6. 发布标签与源码提交对应的 GitHub Release，附上 `SideChat-Plus-0.2.0-macOS.zip`、`dsh-sidechat-plus-0.2.0.tgz` 和 `SHA256SUMS`。从公开地址重新获取并核对校验值。用临时 `DSH_HOME` 验证实际公开安装路径，验证后才在稿件中标记成功。不要把本地预演的提交号、内部链接或临时文件路径当作公开可安装地址。
 7. 若发布 npm，先验证身份和命名归属，核对 `npm pack` 的文件清单及哈希。用确切版本复测公开 registry 的包。除非验证成功，所有稿件保留 npm 未发布状态。首次发布或更新时注意用户包管理器对新版本的时间限制。
 
+## 复查两种发现入口
+
+仓库根目录的 `index.json` 固定到 v0.2.0 的发布提交。使用 macOS 上安装好的 Desktop 0.3.0-rc.1 测试发布版本时运行以下命令。
+
+```sh
+SHA=$(git rev-parse 'v0.2.0^{commit}')
+npm run market:check -- index.json "$SHA"
+DSH_CHECK_PUBLIC_INDEX=1 npm run market:check -- index.json "$SHA"
+```
+
+第一条检查命令使用本地索引，第二条从 HTTPS 和 Git 两个公开地址读取。两者都在临时环境里调用 Desktop 的搜索服务，用空白插件列表模拟首次发现，核查中英文关键词、筛选和推荐安装版本。联网测试还会把详情页返回的两份说明与发布提交上的原件比较。仅在网络需要沿用已有环境代理时，给联网命令加 `NODE_USE_ENV_PROXY=1`。刚更新索引时如遇缓存，先比较远端与本地内容，稍后重试。测试不会添加日常索引或安装新插件。
+
 ## 生成待审材料
 
 ```sh

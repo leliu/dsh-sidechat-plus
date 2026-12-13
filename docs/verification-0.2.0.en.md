@@ -37,3 +37,11 @@ The installed candidate contained 28 files. The release tarball contains 29. The
 - **Public installation** — Used the bundled Desktop CLI with isolated `DSH_HOME` directories to install, inspect and remove the public tarball and the Git source pinned to the release commit. The installed parser accepted the [bilingual plugin index](https://raw.githubusercontent.com/leliu/dsh-sidechat-plus/main/index.json). Directory review is separate from download availability.
 
 See the [feature coverage table](acceptance.md) for the limits of the Codex comparison. Other operating systems, cloud sessions and multi-device behavior remain unverified.
+
+## Post-release discovery checks
+
+The [index update](https://github.com/leliu/dsh-sidechat-plus/commit/363a5bf1801c94e87f9a3d4a95dac70469bd57f8) added missing search terms such as “侧边会话”, “交接” and “branch navigation”. The archives and pinned release commit stayed the same. All 58 development tests passed with the new regression case.
+
+The installed Desktop market service used a temporary, empty bundle inventory to read the HTTPS index and `git+https://github.com/leliu/dsh-sidechat-plus.git`. All 22 Chinese and English queries on each source returned just SideChat Plus 0.2.0. The theme category returned zero matches. Both remote language guides matched the pinned commit. These tests added no permanent index to the Desktop profile.
+
+Direct access to the raw file host initially failed on the test network. Using the existing proxy in the test process worked. HTTPS briefly served an older index after publication, then passed a repeat of the same checks. Reading the Git index works independently, but loading details can still require access to GitHub's raw file host.

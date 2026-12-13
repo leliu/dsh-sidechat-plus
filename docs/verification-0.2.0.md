@@ -39,4 +39,12 @@
 
 - 正式源码独立构建与 57 项测试通过。正式 tgz 共 29 个文件。与日常候选版逐个比较，运行代码、语言文件、图标和补丁共 25 项字节一致。正式包新增 `LICENSE`，更新两份 README 和 `package.json` 的发布信息。日常安装保留原状。
 - 用 Desktop 命令行在独立 `DSH_HOME` 从公开的 tgz 地址及固定到发布提交的 Git 地址分别安装、检查并移除。在两套临时配置中运行下载的 ZIP，覆盖全新安装和复用官方组件。首次联网获取官方组件时，测试进程两次超时。只延长测试程序的超时时间后，在线、离线测试均通过。
-- [自托管插件索引](https://raw.githubusercontent.com/leliu/dsh-sidechat-plus/main/index.json) 提供中英文描述。索引指向同一提交，已用 Desktop 自带的解析器检查。已能下载并安装，社区是否收录由各目录单独决定。详见[发布与市场投稿](markets/README.md)和[功能验收范围](acceptance.md)。
+- [个人插件索引](https://raw.githubusercontent.com/leliu/dsh-sidechat-plus/main/index.json) 提供中英文描述。索引指向同一提交，已用 Desktop 自带的解析器检查。已能下载并安装，社区是否收录由各目录单独决定。详见[发布与市场投稿](markets/README.md)和[功能验收范围](acceptance.md)。
+
+## 发布后的搜索复测
+
+[索引更新](https://github.com/leliu/dsh-sidechat-plus/commit/363a5bf1801c94e87f9a3d4a95dac70469bd57f8)补齐了“侧聊”“侧边会话”“分支会话”“交接”等同义词。安装包及其固定提交保持不变。增加回归用例后，开发分支的 58 项自动测试全部通过。
+
+使用已安装的 Desktop 市场服务和临时空白插件清单，分别从公开 HTTPS 索引与 `git+https://github.com/leliu/dsh-sidechat-plus.git` 读取。每个地址用 22 个中英文词查询，均只返回 SideChat Plus，版本 0.2.0，与正式提交一致。“主题”分类中均无结果。两种来源的在线中英文说明均与发布提交一致。未向日常配置添加索引。
+
+本机首次直连原始文件域名时连接中断。联网测试进程沿用已有环境代理后可用。索引刚更新时 HTTPS 一度返回旧内容，稍后以相同地址复测通过。Git 来源的索引本身也可以独立读取，但在线详情仍可能访问原始文件域名。

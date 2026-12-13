@@ -58,6 +58,12 @@ Under **Plugins → Experimental plugins**, enable **Custom plugin indexes**. Ch
 https://raw.githubusercontent.com/leliu/dsh-sidechat-plus/main/index.json
 ```
 
+If the HTTPS index is unavailable, Desktop 0.3.0-rc.1 also accepts the Git index below. Add just one source. Under **Sessions**, search for “side chat”, “branch navigation” or “reply tracking”. Loading plugin details still requires access to the guide files on GitHub.
+
+```text
+git+https://github.com/leliu/dsh-sidechat-plus.git
+```
+
 The index pins the prebuilt client to a public Git commit. Choose one installation method. The manifest uses `engines.dsh` for compatibility. The tested release is `dshTarget 0.3.0-rc.1`. Other versions have not been verified. The installer only modifies profiles on the tested version.
 
 ## Everyday use
@@ -113,6 +119,8 @@ No separate API key or relay service is required. The UI uses a host route limit
 - Archiving and restoration use Harness. Temporary session expiry, simultaneous cleanup across windows, cloud sessions, floating windows, cross-device and cross-host behavior have not been verified for parity with Codex.
 
 ## Development and testing
+
+Read the [0.2.0 verification report](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/verification-0.2.0.en.md) for language switching, installer checks and published checksums.
 
 Use Node.js 22.19 or later, Git, zip and unzip. The desktop tests also need macOS and the matching Desktop app.
 

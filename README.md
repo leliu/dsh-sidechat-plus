@@ -60,6 +60,12 @@
 https://raw.githubusercontent.com/leliu/dsh-sidechat-plus/main/index.json
 ```
 
+在 Desktop 0.3.0-rc.1 中，如果上面的地址连接失败，可以改用下面的 Git 索引地址。两个地址选一个即可。加载后在“会话”分类搜索“侧边会话”“分支会话”或“交接”。插件详情仍需访问 GitHub 上的说明文件。
+
+```text
+git+https://github.com/leliu/dsh-sidechat-plus.git
+```
+
 索引将安装来源固定在公开的 Git 提交，前端已构建。只选一种安装方式即可。宿主兼容性由 `engines.dsh` 声明，实测目标为 `dshTarget 0.3.0-rc.1`。其他版本尚未完成验证，自动安装器只向这个实测版本写入配置。
 
 ## 日常操作
@@ -115,6 +121,8 @@ https://raw.githubusercontent.com/leliu/dsh-sidechat-plus/main/index.json
 - 关闭与恢复沿用宿主的归档机制。Codex 临时侧聊过期、多窗口同时清理、云端、浮动窗口、跨设备和跨主机行为尚未完成等价验证。
 
 ## 开发与验证
+
+查看 [0.2.0 验收记录](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/verification-0.2.0.md)，其中包括中英文切换、安装测试和正式附件校验值。
 
 需要 Node.js 22.19 或更高版本，以及 macOS 的 Git、zip、unzip。源码仓库使用 npm 锁文件。
 
