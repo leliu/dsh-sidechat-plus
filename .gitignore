@@ -6,5 +6,6 @@ coverage/
 *.log
 *.local
 .env*
-dist/
+dist/*
+!dist/client.js
 release/
