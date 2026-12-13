@@ -151,6 +151,8 @@ npm run test:locale
 
 ## 许可和收录
 
+[查看各市场的投稿和审核进度](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/markets/submissions.md)
+
 本项目采用 [MIT 许可](LICENSE)。使用或分发时请保留版权与许可声明。
 
 本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。

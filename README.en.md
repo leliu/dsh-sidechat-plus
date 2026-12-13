@@ -149,6 +149,8 @@ Also check both languages in the actual Desktop window. Recheck branch navigatio
 
 ## License and listing
 
+[View marketplace submissions and review status](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/markets/submissions.md)
+
 This project is available under the [MIT License](LICENSE). Keep the copyright and license notice with copies of the software.
 
 We authorize [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
