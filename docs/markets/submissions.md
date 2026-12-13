@@ -6,6 +6,17 @@
 
 **Available now.** Use the macOS installer or the standalone bundle from the [release](https://github.com/leliu/dsh-sidechat-plus/releases/tag/v0.2.0). You can also add the [project index](https://raw.githubusercontent.com/leliu/dsh-sidechat-plus/main/index.json) in Discover. If you used the macOS installer, keep that installation.
 
+## 已公开的目录页 / Public listings
+
+| 目录 / Directory | 核对结果 / What we checked |
+| --- | --- |
+| [DSH Plugin Market · 0326](https://dsh-plugin.market/plugin/leliu/dsh-sidechat-plus) | [扫描记录](https://dsh-plugin.market/api/plugins/leliu/dsh-sidechat-plus/scans)确认已验证提交 `4fd66c0` 的格式。 / The [scan history](https://dsh-plugin.market/api/plugins/leliu/dsh-sidechat-plus/scans) shows a format check for commit `4fd66c0`. |
+| [DeepSeek Harness Hub](https://dpharness.com/plugin/leliu/dsh-sidechat-plus) | 页面已公开，站内实装报告 `node_version`。 / The listing is public. The Hub install probe reported `node_version`. |
+
+在 **Desktop** 上请按[安装指南](../../README.md#安装)操作。以上两个页面展示的 `--profile web` 指向另一个配置目录。使用桌面安装包即可配置增强包和官方组件，无需再执行网页上的命令。
+
+For **Desktop**, follow the [installation guide](../../README.en.md#install). Both listings display `--profile web`, which targets a different profile. The macOS installer configures the bundle and its official components. You can skip the commands on the directory pages.
+
 ## 公开回执 / Public receipts
 
 每个链接都指向维护者收到的那份投稿。打开链接可以查看最新审核结果。多个市场可能共用同一份目录，实际可用性以各客户端的检索和安装结果为准。
