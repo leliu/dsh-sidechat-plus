@@ -150,6 +150,14 @@ test('market commands point at the published archive and use a local file only i
     if (preview) args.push('--preview')
     execFileSync(process.execPath, args)
     const load = path => readFileSync(join(drafts, path), 'utf8')
+    const card = load('dsh-market/data/plugins/leliu__' + name + '.yml')
+    assert.ok(card.includes('tarball: ' + url))
+    const en = card.match(/^  en: "(.*)\."$/m)?.[1]
+    const zh = card.match(/^  zh: "(.*)。"$/m)?.[1]
+    for (const word of ['side chat', 'cross-session', 'branch navigation'])
+      assert.ok(en?.includes(word), word)
+    for (const word of ['侧边会话', '侧聊', '分支会话', '会话分支', '会话交接', '回信'])
+      assert.ok(zh?.includes(word), word)
     const install = JSON.parse(load('dshworks/entry.json')).install
     assert.ok(install.endsWith(' plugin --profile desktop add ' + (preview ? './' + file : url)))
     assert.ok(load('cccakeee/README.row.md').includes('`' + install + '`'))

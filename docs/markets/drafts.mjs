@@ -103,6 +103,12 @@ write(
   ].join('\n\n'),
 )
 
+// DSH Market searches the card's two descriptions. It does not read the
+// discovery keywords from our separate format-1 index.
+const marketCard = {
+  en: 'Quote side chat messages in the main conversation, track cross-session replies and use branch navigation to return to the source.',
+  zh: '从侧边会话引用消息，把侧聊结论发给分支会话，追溯会话分支来源并跟踪跨会话交接和回信。',
+}
 write(
   'dsh-market/data/plugins/' + repo.replace('/', '__') + '.yml',
   [
@@ -110,8 +116,8 @@ write(
     'name: ' + repo,
     'category: session',
     'description:',
-    '  en: ' + JSON.stringify(en),
-    '  zh: ' + JSON.stringify(zh),
+    '  en: ' + JSON.stringify(marketCard.en),
+    '  zh: ' + JSON.stringify(marketCard.zh),
     'tarball: ' + release,
   ].join('\n'),
 )
