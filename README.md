@@ -8,6 +8,8 @@
 
 例如，主聊正在查线上问题，你可以在右边追问一段日志，选两条有用的回答放回主聊草稿。需要另一个会话接手时，可以指定收件人、发送内容，再查哪一轮处理了这封信。如果要同时改两套代码，分支时可以选择独立 Git 工作树。
 
+[看图了解会话交接和分支](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/preview/README.md) · [查看 Desktop 验证记录](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/verification-0.2.0.md)
+
 ## 语言
 
 输入 `/sideplus` 打开面板。它跟随 Harness 的语言设置，支持简体中文和英文。切换语言会更新按钮、快捷键说明、筛选、分支、回执和帮助文字，保留原来的消息、标题、路径、模型名和草稿。其他语言默认显示英文。命令名保持不变。

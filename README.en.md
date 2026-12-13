@@ -8,6 +8,8 @@ Open a side conversation to investigate a question while the main conversation k
 
 This community plugin extends DeepSeek Harness Desktop using the built-in session, sidebar, theme and command services. Tested on **macOS with DeepSeek Harness Desktop 0.3.0-rc.1**.
 
+[Preview a handoff and branch](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/preview/README.en.md) · [Read the Desktop verification](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/verification-0.2.0.en.md)
+
 ## Language
 
 Open `/sideplus`. The panel follows the Harness language setting, with Chinese and English translations. Other languages fall back to English. Switching languages updates the controls, shortcuts, filters, branch options and receipt labels. Existing titles, messages, drafts, paths and model names stay as written. The slash commands work in either language.
