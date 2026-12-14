@@ -8,7 +8,7 @@ Open a side conversation to investigate a question while the main conversation k
 
 This community plugin extends DeepSeek Harness Desktop using the built-in session, sidebar, theme and command services. Tested on **macOS with DeepSeek Harness Desktop 0.3.0-rc.1**.
 
-[Preview a handoff and branch](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/preview/README.en.md) · [Read the Desktop verification](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/verification-0.2.0.en.md)
+[Interface and capabilities](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/features.en.md) · [Preview a handoff and branch](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/preview/README.en.md) · [Read the Desktop verification](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/verification-0.2.0.en.md)
 
 ## Language
 
