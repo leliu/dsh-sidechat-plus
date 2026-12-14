@@ -8,7 +8,7 @@
 
 例如，主聊正在查线上问题，你可以在右边追问一段日志，选两条有用的回答放回主聊草稿。需要另一个会话接手时，可以指定收件人、发送内容，再查哪一轮处理了这封信。如果要同时改两套代码，分支时可以选择独立 Git 工作树。
 
-[看图了解会话交接和分支](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/preview/README.md) · [查看 Desktop 验证记录](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/verification-0.2.0.md)
+[界面与能力说明](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/features.md) · [图解会话交接和分支](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/preview/README.md) · [Desktop 验证记录](https://github.com/leliu/dsh-sidechat-plus/blob/main/docs/verification-0.2.0.md)
 
 ## 语言
 
